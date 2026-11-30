@@ -114,15 +114,46 @@ def check_three():
     return cases, signs,nonpositive
 
 
+def integer_list(text):
+    # Strip only the alignment commands present in the printed vectors.
+    plain = re.sub(r"\s+", "", text.replace(r"\\", "").replace(r"\quad", "").replace("&", ""))
+    if not re.fullmatch(r"[+-]?\d+(?:,[+-]?\d+)*", plain):
+        raise ValueError(f"invalid signed integer list: {text!r}")
+    return [int(value) for value in plain.split(",")]
+
+
 def four_data(text):
-    constants={}
-    for n,j,num,den,values in re.findall(r'\(([3-7]),([23])\)&(\d+)/(\d+)&([\d,]+)',text):
-        constants[int(n),int(j)]=F(int(num),int(den)),[F(int(c),10) for c in values.split(',')]
-    coefficients={}
-    for n,j,data in re.findall(r'P_\{([3-7]),([23])\}:.*?\((.*?)\)',text,re.S):
-        coefficients[int(n),int(j)]=[int(a) for a in re.findall(r'\d+',data)]
-    assert len(constants)==len(coefficients)==9
-    return constants,coefficients
+    table, polynomials = text.split("The coefficient vectors below", 1)
+    constants = {}
+    for row in table.splitlines():
+        if not re.match(r"\s*\(\d", row):
+            continue
+        match = re.fullmatch(r"\s*\((\d+),(\d+)\)&([+-]?\d+)/([+-]?\d+)&(.+?)(?:\\\\)?\s*", row)
+        if not match:
+            raise ValueError(f"invalid constant or denominator row: {row}")
+        n, j, numerator, denominator, values = match.groups()
+        key = int(n), int(j)
+        if key in constants:
+            raise ValueError(f"duplicate denominator data for {key}")
+        constant = F(int(numerator), int(denominator))
+        shifts = [F(value, 10) for value in integer_list(values)]
+        if constant <= 0 or min(shifts) <= 0:
+            raise ValueError(f"nonpositive constant or denominator shift for {key}")
+        constants[key] = constant, shifts
+    coefficients = {}
+    vectors = polynomials.split(r"\end{align*}", 1)[0]
+    for match in re.finditer(r"P_\{(\d+),(\d+)\}:\s*\\;&\(([^()]*)\)", vectors):
+        key = int(match[1]), int(match[2])
+        if key in coefficients:
+            raise ValueError(f"duplicate polynomial for {key}")
+        values = integer_list(match[3])
+        if min(values) <= 0:
+            raise ValueError(f"nonpositive numerator coefficient for {key}")
+        coefficients[key] = values
+    expected = {(n, 2) for n in range(3, 8)} | {(n, 3) for n in range(4, 8)}
+    if set(constants) != expected or set(coefficients) != expected or vectors.count("P_{") != len(expected):
+        raise ValueError("the certificate must contain exactly the nine expected numerator and denominator rows")
+    return constants, coefficients
 
 
 def check_four():

@@ -97,7 +97,7 @@ for N,j,kappa,shifts in data:
   scale=nc/prod((x-y for y in nodes if y!=x),start=F(1))
   num=add(num,[scale*c for c in divexact(D,den)])
  block=re.search(re.escape('P_{'+str(N)+','+str(j)+'}:')+r'.*?\((.*?)\)',tex,re.S).group(1)
- coeff=[F(int(v)) for v in re.findall(r'\d+',block)]
+ coeff=[F(int(v)) for v in re.findall(r'[+-]?\d+',block)]
  assert num==[kappa*v for v in coeff],(N,j,num,coeff)
  assert min(coeff)>0
 results['p4_nine_complete_rational_function_identities']=len(data)

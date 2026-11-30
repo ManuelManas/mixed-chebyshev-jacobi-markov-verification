@@ -1,42 +1,39 @@
 # Verification of Markov Chains for Mixed-Type Chebyshev and Jacobi Systems
 
-Manuel Mañas · Manuscript v21 · 30 November 2026
+Manuel Mañas · Verification release v23 · 1 December 2026
 
-## Reproduce the full verification
+## Read the certificates
 
-Use Python 3.9 or later and its standard library. Extract the archive, open a terminal in the directory containing this README, and supply the TeX source from the dated v21 manuscript distribution.
+Certificate A.1 gives the nine polynomial expansions used in the three-weight classification (Theorem 4.23, manuscript v23, pp. 32–33). Certificate A.2 gives the nine rational-function identities for the four-weight example (Proposition 4.26, manuscript v23, p. 34). [Certificate A.1, pp. 1–2](https://github.com/ManuelManas/mixed-chebyshev-jacobi-markov-verification/releases/download/v23/Certificados_Jacobi_Mixed_PBF_2026-12-01_v23.pdf#page=1) · [Certificate A.2, pp. 2–3](https://github.com/ManuelManas/mixed-chebyshev-jacobi-markov-verification/releases/download/v23/Certificados_Jacobi_Mixed_PBF_2026-12-01_v23.pdf#page=2)
 
-```sh
+The TeX tables and programs can be run together after extracting the [verification ZIP](https://github.com/ManuelManas/mixed-chebyshev-jacobi-markov-verification/releases/download/v23/Verificacion_Jacobi_Mixed_PBF_2026-12-01_v23.zip). The typeset certificates are also available [in the repository](certificates/appendix_v23.pdf), with their [TeX source](certificates/appendix_v23.tex).
+
+## Reproduce the certificates
+
+Use Python 3.9 or later and its standard library. Run these four commands from the directory containing this README.
+
+~~~sh
+python3 research/check_certificate_tables.py certificates/appendix_v23.tex
+python3 research/positividad_verificar.py certificates/appendix_v23.tex
+python3 research/check_four_weight_polynomials.py certificates/appendix_v23.tex
+python3 research/check_certificate_mutations.py certificates/appendix_v23.tex
+~~~
+
+1. The first command expands each multivariate polynomial in A.1 over the integers and checks the tabulated number of nonzero coefficients, their minimum and the boundary evaluation.
+2. The second checks each A.2 formula at 31 distinct rational values of the parameter and compares the recurrence entries with direct beta-moment elimination. It checks the removable boundary separately. Each printed numerator coefficient, prefactor and denominator shift must be strictly positive.
+3. The third constructs the nine divided differences independently from the four labelled exponents and cross-multiplies both sides over the exact polynomial ring in the parameter. All 65 printed numerator coefficients are positive, with least value 31875.
+4. The regression command runs both A.2 programs end to end on the original certificate and on five altered copies. The alterations change 43736 to −43736 or to 43737, reverse a denominator shift or prefactor, or duplicate a polynomial index. Both programs must accept the original and reject every alteration.
+
+## Correspondence with the v21 release
+
+In the v21 supplement, (85)–(86) identify the three functions Q₀, Q₁ and Q₂. In v23 they are the three unnumbered formulas immediately before Theorem 4.23 on p. 32. The function for the four-weight divided differences was (89) in v21 and is (84) on p. 33 in v23. The four-weight finite criterion is Theorem 4.25. The coefficient rule numbered (131) in the earlier supplement is (A.1) in this supplement. The coefficient and denominator tables agree in both releases. [Original v21 release](https://github.com/ManuelManas/mixed-chebyshev-jacobi-markov-verification/releases/tag/v21)
+
+## Historical 32-suite runner for the v21 manuscript
+
+Readers with the dated v21 manuscript source can also run the broader collection of checks on that source.
+
+~~~sh
 python3 verify.py /path/to/Jacobi_Mixed_PBF_2026-11-30_v21.tex
-```
+~~~
 
-The runner checks the source bytes against SHA-256 `3c7cd634a17a53e9ac23689b5c76d182b8d829e6e70f7ca9b1f3f315e30a8c83`. It places the source in a temporary directory, runs the 32 suites from v21, prints each suite’s result and removes the working files on exit. A successful run ends with `All 32 verification suites passed.` and exits with status zero. To keep the individual logs in a new directory, run
-
-```sh
-python3 verify.py /path/to/Jacobi_Mixed_PBF_2026-11-30_v21.tex --results v21-results
-```
-
-The programs check moments, finite blocks of transition matrices, bidiagonal factorizations, first-return formulas, and certificates. For Theorem 5.8 they independently generate monic polynomials and compare transition probabilities in finite examples. Appendix A.1 is checked against the tables in the supplied TeX source. The suite includes numerical checks alongside exact rational and polynomial identities.
-
-On CPython 3.9.6, all 32 individual logs from a clean extraction matched the corresponding logs supplied with the v21 manuscript byte for byte.
-
-## Verify the nine polynomial certificates independently
-
-This command requires Python 3.8 or later and runs without the manuscript or additional packages.
-
-```sh
-python3 research/positividad_certificados.py
-```
-
-Each of the nine rows reports a polynomial identifier, its number of nonzero integer coefficients, the smallest nonzero coefficient and the polynomial value at the evaluation point specified in Appendix A.1. A strictly positive minimum certifies that all its nonzero coefficients are positive.
-
-## Read and check Appendix A
-
-Open `certificates/appendix_v21.pdf` to read Appendix A with its references to the v21 manuscript. The file `certificates/appendix_v21.tex` contains the complete appendix as it appears in the v21 TeX source. The two commands below read that TeX extract directly and require Python 3.9 or later.
-
-```sh
-python3 research/check_certificate_tables.py certificates/appendix_v21.tex
-python3 research/positividad_verificar.py certificates/appendix_v21.tex
-```
-
-The first command compares the nine printed rows in Appendix A.1 with the regenerated coefficients. The second checks the four-weight rational-function identities in Appendix A.2, including the removable boundary value, and exercises the three-weight sign tests.
+The historical runner checks the source SHA-256, 3c7cd634a17a53e9ac23689b5c76d182b8d829e6e70f7ca9b1f3f315e30a8c83, and reports the 32 individual results. The four commands above reproduce the certificates cited by v23 using only files supplied in this release.
