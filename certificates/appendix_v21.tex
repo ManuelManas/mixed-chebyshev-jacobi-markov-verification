@@ -1,0 +1,151 @@
+\appendix
+\section{Finite polynomial certificates}
+
+The Jacobi--Pi\~neiro criteria reduce positivity of an infinite recurrence
+matrix to finitely many rational inequalities. This appendix supplies the
+polynomial identities used to settle the automatic three-weight tests
+and to certify the four-weight example.
+
+\subsection{Polynomial identities for the three-weight classification}
+\label{app:JP-p3-polynomial}
+
+The three-weight classification in
+Theorem~\ref{thm:JP-p3-entrywise-classification} uses nine polynomial
+identities. Their factored expressions and coefficient formulas give the
+following finite certificates of positivity. The Python file attached to the PDF recomputes both tables directly from these factors. Running \texttt{python3 positividad\_certificados.py} prints the count, the minimum and \(E\) for each row in the order shown.
+
+Write \(Q_j=N_j/D_j\) with \(N_j,D_j\) equal to the factored numerator
+and denominator displayed in \eqref{eq:JP-p3-Q0}--\eqref{eq:JP-p3-Q2},
+and put \(H_j=D_j-N_j\).  These are polynomials in
+\((R,m,a,G,u,v)\).  If \(H\) has degrees at most \((d,e)\) in
+\((u,v)\), define its polynomial transform by
+\begin{equation}
+ \mathfrak T_{d,e}H
+ =(1+U)^d(1+V)^e
+ H\left(\ldots,\frac{U}{1+U},\frac{V}{1+V}\right).
+\end{equation}
+All the polynomials in the following table have nonnegative integer
+coefficients in \((M,K,a,G,U,V)\).  The columns headed \(\#\) and
+\(\min\) specify the number of nonzero coefficients and the least of
+them; \(E\) is the value at \((M,K,a,G,U,V)=(0,0,1,1,1,1)\).
+\[
+\begin{array}{c|c|c|c|r|r|r}
+ H&R&m&(d,e)&\#&\min&E\\ \hline
+ H_0&M+1+K&2M&(5,1)&3122&1&13815\\
+ H_0&M+2+K&2M+3&(5,1)&3300&2&7579278\\
+ H_0&2+K&1&(5,1)&900&3&4538142\\
+ H_1&M+1+K&2M&(1,5)&3140&1&42831\\
+ H_1&M+1+K&2M+1&(1,5)&3280&1&124695\\
+ H_2&M+1+K&2M+2&(5,1)&4680&2&3438855\\
+ H_2&M+1+K&2M+1&(5,1)&4680&2&2571255
+\end{array}
+\]
+Here \(M,K\ge0\); the even rows also remain valid at \(M=0\).
+For clarity, an explicit coefficient rule for these identities is
+\begin{equation}
+\label{eq:JP-coefficient-rule}
+ [w^\eta U^rV^s]\mathfrak T_{d,e}H
+ =\sum_{i=0}^{\min(d,r)}\sum_{j=0}^{\min(e,s)}
+   \binom{d-i}{r-i}\binom{e-j}{s-j}
+   [w^\eta u^iv^j]H,
+ \qquad w=(M,K,a,G),
+\end{equation}
+Here \(\eta\in\Nzero^4\), \(w^\eta\coloneq\prod_{h=1}^4w_h^{\eta_h}\),
+and brackets denote the coefficient of the indicated monomial.
+A binomial coefficient outside its usual range is zero.
+The finite verification proceeds by multiplying the affine factors
+defining \(D_j\) and \(N_j\), subtracting their coefficient arrays, and
+making the displayed affine substitutions for \(m,R\).  Apply
+\eqref{eq:JP-coefficient-rule} to that array, collect equal exponent
+vectors, and inspect each resulting integer coefficient; this gives the
+two coefficient columns and the direct evaluations \(E\) above.
+Thus the certificate specifies the exact coefficients, not a sample of
+parameter values.  Since \(E>0\), there is a nonzero monomial independent
+of \(M,K\).  Nonnegativity of all coefficients therefore implies strict
+positivity even when \(M=0\) or \(K=0\), provided \(a,G,U,V>0\).
+Consequently \(H_j>0\) after each listed substitution.
+These seven substitutions parametrize exactly the indices beyond the
+asserted finite cutoffs.
+
+The two automatic residue classes use the same numerator
+\(n(z)=(z+R)\prod_{h=1}^3(z-\alpha_h+R)\).
+The denominator is \(d_k(z)=(z+G+4R+k-3)_4\).
+When the second label is minimal, take
+\(\alpha=(a+m+u-1,a-1,a+m+v-1)\), \(x=\alpha_3\) and \(y=\alpha_1+1\).
+Then \(H_{\mathrm{II}}=n(y)d_2(x)-n(x)d_2(y)\).
+When the third label is minimal, take
+\(\alpha=(a+m+u-1,a+m+v-1,a-1)\), \(x=\alpha_1\) and \(y=\alpha_2\).
+Define \(H_{\mathrm{III}}=\bigl(n(x)d_0(y)-n(y)d_0(x)\bigr)/(x-y)\).
+The numerator in the latter expression is divisible by \(x-y=u-v\).
+With \(m=M+1\), \(R=K+1\), the same coefficient rule gives
+\[
+\begin{array}{c|c|r|r|r}
+ H&(d,e)&\#&\min&E\\ \hline
+ H_{\mathrm{II}}&(5,5)&9625&2&89160240\\
+ H_{\mathrm{III}}&(4,4)&6875&2&1762520
+\end{array}
+\]
+Again all coefficients are nonnegative integers, and \(E>0\) proves
+strict positivity at the boundary \(M=0\) or \(K=0\) as well.
+These identities prove positivity of the divided differences
+\([x,y](n/d_k)\): in the first case \(y-x=1+u-v>0\), and in both
+cases the factors of \(d_k(x)d_k(y)\) are positive.  Their positive
+recurrence prefactors identify them with the signs of
+\(b_{3R+2}^{(2)}\) on branch II and \(b_{3R}^{(2)}\) on branch III.
+This completes the polynomial certificate for the theorem.
+
+\subsection{A four-weight point outside the prescribed-factorization region}
+\label{app:JP-p4-polynomial}
+
+The finite inequalities in Proposition~\ref{prop:JP-p4-exterior-point}
+can be checked by the following nine one-variable identities.
+The labelled exponents used in the divided differences are
+\((2/5,-4/5,3/5,-7/10)\); their increasing rearrangement is
+\((-4/5,-7/10,2/5,3/5)\). Thus \(M=1\), and all affine conditions of
+Theorem~\ref{thm:JP-p4-finite-criterion} hold.
+Put \(G=\gamma+1>0\), and denote the divided difference in the
+depth-\(j\) test at row \(N\) by \(\Delta_{N,j}\).
+The following exact identities give the entire finite list:
+\[
+ \Delta_{N,j}
+  =\kappa_{N,j}\,
+    \frac{P_{N,j}(G)}{\prod_{c\in\mathcal D_{N,j}}(G+c/10)}.
+\]
+The positive constants and denominator data are
+\[
+\begin{array}{c|c|l}
+ (N,j)&\kappa_{N,j}&\mathcal D_{N,j}\\ \hline
+ (3,2)&1/15625&2,12,14,22,24,32,34,44\\
+ (4,2)&1/3906250&12,22,24,26,32,34,36,42,44,46,54,56\\
+ (4,3)&1/781250&2,12,14,22,24,32,34,42,44,54\\
+ (5,2)&9/15625000&22,23,32,33,36,42,43,46,52,53,56,66\\
+ (5,3)&9/390625&12,22,26,32,36,42,46,52,56,66\\
+ (6,2)&3/39062500&33,43,46,53,54,56,63,64,66,74,76,84\\
+ (6,3)&9/3125000&23,33,36,43,46,53,56,63,66,76\\
+ (7,2)&1/39062500&43,52,53,62,63,64,72,73,74,82,84,94\\
+ (7,3)&3/3125000&33,43,53,54,63,64,73,74,84,94
+\end{array}
+\]
+The coefficient vectors below are in ascending powers of \(G\):
+\begin{align*}
+ P_{3,2}:\;&(43736,340490,466125,215750,31875),\\
+ P_{4,2}:\;&(298208889792,928739639808,1218269256660,882178019000,\\
+ &\quad386797646875,105410975000,17473468750,1613750000,63671875),\\
+ P_{4,3}:\;&(21361032,158802750,244329125,145166875,36896875,3359375),\\
+ P_{5,2}:\;&(275343274008,645962578734,653402292085,372256198250,\\
+ &\quad130685218125,28959050000,3957187500,305000000,10156250),\\
+ P_{5,3}:\;&(59912424,122252250,91491125,31910625,5246875,328125),\\
+ P_{6,2}:\;&(271754299688256,435726731779560,302407547291400,118684902162500,\\
+ &\quad28816673088125,4433454500000,422176906250,22755312500,531640625),\\
+ P_{6,3}:\;&(3072529152,4053358500,2063653500,508439375,60787500,2828125),\\
+ P_{7,2}:\;&(2341703563985664,3147725158742340,1839263064481750,610239869937500,\\
+ &\quad125756508355625,16484659437500,1342443406250,62102187500,1249609375),\\
+ P_{7,3}:\;&(146947968288,149916130950,59894753125,11727026875,1126446875,42509375).
+\end{align*}
+Every numerator coefficient and every denominator shift is positive.
+The identities follow by substituting the four exponents into
+\eqref{eq:JP-p4-F} and the displayed formula for a divided difference;
+they may also be checked by cross multiplication of the listed
+polynomials.  Thus every finite test is positive for \(G>0\), and the
+sharp cutoff supplies every row \(N\ge8\).
+
