@@ -1,4 +1,4 @@
-"""Stress test near a singular Cauchy moment matrix. See p. 4 of the report."""
+"""Stress test near a singular Cauchy moment matrix. See "A sign change near a repeated node" in Section 4.5."""
 from finite_band import active_rows, decide
 from test_signs import recurrence
 from fractions import Fraction as Q

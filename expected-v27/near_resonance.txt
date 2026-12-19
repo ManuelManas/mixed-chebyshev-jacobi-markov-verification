@@ -1,0 +1,9 @@
+m 3 side -1 cutoff 2 T[3,1] 19/55125 0.0003446712018 nonnegative True
+m 3 side 1 cutoff 4 T[3,1] -9/26825 -0.0003355079217 nonnegative False
+m 15 side -1 cutoff 2 T[3,1] 81919/986485009125 8.304130244e-08 nonnegative True
+m 15 side 1 cutoff 4 T[3,1] -35109/422792396825 -8.304075538e-08 nonnegative False
+m 32 side -1 cutoff 2 T[3,1] 32212254717/50843838347148997427375 6.335527719e-13 nonnegative True
+m 32 side 1 cutoff 4 T[3,1] -10737418241/16947946119724968618725 -6.335527718e-13 nonnegative False
+m 48 side -1 cutoff 2 T[3,1] 2111062325329917/218372622929940686427238118195375 9.667248106e-18 nonnegative True
+m 48 side 1 cutoff 4 T[3,1] -100526777396663/10398696329997213074151090858675 -9.667248106e-18 nonnegative False
+t=1 rejected: Column exponents coincide modulo integers

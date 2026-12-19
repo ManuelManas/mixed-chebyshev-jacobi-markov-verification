@@ -6,11 +6,15 @@ import path. Only that optional cross-check uses a second file.
 
 The inputs a, b and x are the two row lists and the labelled column
 exponents alpha, given as integers, fractions or rational strings.
+transition_rows gives the first n rows of the Markov chain after
+checking nonnegativity on the entire band. It defaults to n = cutoff.
 active_rows yields pairs (first column, contiguous active entries).
 decide returns (cutoff, periodic signs, strictly positive, nonnegative)
 for the entire infinite structural band, using (91) for the tail.
 
-Let n be the number of rows requested, d = n+q, w = p+q. For n >= p
+Let n be the number of rows processed. For transition_rows this is
+the larger of the requested count and the cutoff. For decide, the
+cutoff bounds the number processed. Put d = n+q, w = p+q. For n >= p
 the parameter checks and initial products cost O(p^2+q^2) operations.
 The cyclic products and all bidiagonal entries cost O(d*w) more.
 Each of n rows takes at most w bidiagonal actions of width at most w+1.
@@ -50,7 +54,7 @@ def _tail(a, b, x):
     return start, eps
 
 
-def _factors(a, b, x, n):
+def _factors(a, b, x, n, *, endpoint=None):
     q, p = len(a), len(x)
     d = n+q
     # A starts at index 1. B, zeta and the periodic diagonal start at 0.
@@ -69,6 +73,10 @@ def _factors(a, b, x, n):
         Y.append(Y[m] * prod(B[m]+1-A[h] for h in range(1, q+1))
                  * prod(z[t]+B[m] for t in range(p))
                  / prod(z[t]+B[m] for t in range(m+1, m+p+q+1)))
+
+    # Proposition 5.2. The last denominator factor of Y[i] cancels.
+    if endpoint is not None:
+        endpoint.extend(diag[i % q]*(z[i]+B[i])*Y[i] for i in range(d))
 
     # For (56), sliding the denominator window from k to k+1 costs
     # a single quotient. Formula (57) then gives the fall in L_k.
@@ -104,8 +112,11 @@ def active_rows(a, b, x, n):
         raise ValueError("The number of rows must be a nonnegative integer")
     if not n:
         return
-    L, diag, V = _factors(a, b, x, n)
-    q = len(a)
+    yield from _band_rows(n, *_factors(a, b, x, n))
+
+
+def _band_rows(n, L, diag, V):
+    q = len(diag)
     for i in range(n):
         # Row action of L_1 ... L_p D_0 V_q ... V_1 D_0^{-1}.
         first, row = i, [Q(1)]
@@ -133,6 +144,39 @@ def decide(a, b, x):
         return start, eps, False, False
     smallest = min(min(row) for _, row in active_rows(a, b, x, start))
     return start, eps, smallest > 0, smallest >= 0
+
+
+def transition_rows(a, b, x, n=None):
+    """Yield (first column, probabilities) after testing the infinite band.
+
+    If the endpoint normalization is not stochastic, raise ValueError
+    before yielding any row. Cost is that of max(n, cutoff) rows.
+    """
+    a, b, x = _parameters(a, b, x)
+    start, eps = _tail(a, b, x)
+    if n is None:
+        n = start
+    if not isinstance(n, int) or n < 0:
+        raise ValueError("The number of rows must be a nonnegative integer")
+    if -1 in eps:
+        raise ValueError("The recurrence matrix T has negative entries beyond the cutoff")
+    count = max(n, start)
+    h = []
+    factors = _factors(a, b, x, count, endpoint=h)
+    if min(h) <= 0:
+        raise ValueError("The endpoint vector is not positive")
+    # Keep the initial rows until every row below the cutoff has passed.
+    initial = []
+    rows = _band_rows(count, *factors)
+    for i in range(start):
+        first, row = next(rows)
+        if min(row) < 0:
+            raise ValueError("A negative entry occurs before the cutoff")
+        if i < n:
+            initial.append((first, row))
+    for i in range(n):
+        first, row = initial[i] if i < start else next(rows)
+        yield first, tuple(t*h[j]/h[i] for j, t in enumerate(row, first))
 
 
 EXAMPLES = (
@@ -163,6 +207,9 @@ def examples():
 
 def _cases():
     yield from EXAMPLES
+    for side in (-1, 0, 1):
+        yield ((0, Q(3, 2), Q(11, 6)+Q(side, 60)),
+               (0, 2, Q(5, 2)), (Q(1, 2), 0))
     yield (0, "1/2", "8/5"), ("1/2", 2, 3), (0, "1/3")
     yield (0, 1, "7/5", 3), ("3/5", "11/10", "7/5", "19/5"), ("1/7", "-1/5", "4/3")
     yield (0, "1/4", "1/2"), (0, "1/4", "1/2"), ("2/3", 0)
@@ -175,6 +222,8 @@ def _cases():
                 yield a, b, x
     for p in (1, 2, 3, 4):
         for k in (1, 2, 3):
+            if (p, k) == (1, 1):  # EXAMPLES[2] after rational conversion
+                continue
             yield (0, 2*k+Q(1, 2)), (Q(1, 5), 2*k+1), tuple(Q(i, p) for i in range(p))
     for sign in (-1, 1):
         for k in (1, 2, 3):
@@ -186,10 +235,15 @@ def _cases():
 
 def cross_check():
     """Compare every active value to independent fraction-free elimination."""
+    if not __debug__:
+        raise RuntimeError("Enable assertions for --check. Run Python without -O.")
     from test_signs import recurrence
+    seen = set()
     cases = head = tail = 0
     for data in _cases():
         a, b, x = _parameters(*data)
+        assert (a, b, x) not in seen
+        seen.add((a, b, x))
         p, q = len(x), len(a)
         start, eps, strict, weak = decide(a, b, x)
         n = start+3*q
@@ -208,12 +262,37 @@ def cross_check():
                            for j, t in enumerate(row, first))
         low = min(min(t[max(0, i-p):i+q+1]) for i, t in enumerate(T))
         assert (strict, weak) == (low > 0, low >= 0)
+        if weak:
+            normalized = list(transition_rows(a, b, x, n))
+            assert len(normalized) == n
+            assert list(transition_rows(a, b, x)) == normalized[:start]
+            for i, (first, row) in enumerate(normalized):
+                assert first == max(0, i-p) and first+len(row) == i+q+1
+                assert min(row) >= 0 and sum(row) == 1
+                assert row == tuple(T[i][j]*h[j]/h[i] for j in range(first, i+q+1))
+        else:
+            try:
+                next(transition_rows(a, b, x, 1))
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("Invalid chain accepted")
+        if a[:2] == (0, Q(3, 2)) and b == (0, 2, Q(5, 2)) and x == (Q(1, 2), 0):
+            delta = a[2] - Q(11, 6)
+            assert T[0][2] == -12*delta/5 and h[2] == Q(5, 56)
+            assert (strict, weak) == (delta < 0, delta <= 0)
+            if not delta:
+                assert min(h) > 0
+                assert [min(r) for _, r in rows[:start]] == [
+                    0, Q(8, 147), Q(1, 392), Q(85, 217728)]
+                assert normalized[0] == (0, (Q(3, 7), Q(23, 42), 0, Q(1, 42)))
         if data == EXAMPLES[1]:
             assert min(h) > 0
         if data == EXAMPLES[2]:
             assert h[2] == Q(-39, 176)
         cases += 1
-    print(f"Dense cross-check passed: {cases} systems, {head+tail} exact entries "
+    assert len(seen) == cases == 94 and (head, tail) == (3477, 4605)
+    print(f"Dense cross-check passed: {cases} distinct systems, {head+tail} exact entries "
           f"({head} in the head, {tail} from the cutoff).")
 
 

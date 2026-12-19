@@ -1,0 +1,7 @@
+Exterior example: the four initial row minima agree exactly.
+Even totals with odd layers: h[2] = -39/176, T[1,2] = -547/650.
+band entries: 2916
+cases: 42
+tail rows: 429
+cases with negative tail entries: 14
+cases with cancellations: 36

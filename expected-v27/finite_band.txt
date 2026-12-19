@@ -1,0 +1,5 @@
+N*=4, eps=(1, 1), T[3,1]=-9/7000
+N*=3, eps=(1, 1, 1), T[0,2]=-154/135
+N*=4, eps=(1, 1), T[3,2]=-363/5915
+N*=4, eps=(1, 1, 1), head minima: 10439/54740 281853/10701670 1127412/1049707925 6209811/682000000000
+Dense cross-check passed: 94 distinct systems, 8082 exact entries (3477 in the head, 4605 from the cutoff).

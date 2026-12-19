@@ -1,6 +1,6 @@
 # Exact tests for Markov Chains for Mixed-Type Chebyshev and Jacobi Systems
 
-Manuel Mañas · Verification release v26 · 19 December 2026
+Manuel Mañas · Verification release v27 · 19 December 2026
 
 Theorem 4.29 determines the signs of the entries in every sufficiently large row of the Jacobi recurrence. Corollary 5.5 characterizes when normalization at the right endpoint gives an irreducible, aperiodic Markov chain. The code evaluates the finite test using exact rational arithmetic.
 
@@ -16,12 +16,12 @@ python3 research/test_signs.py
 python3 research/check_eventual.py
 ~~~
 
-- `finite_band.py` reproduces the four examples. The option `--check` compares the bidiagonal calculation with independent fraction-free elimination on the moment matrix. It checks all 7,896 active entries in 92 test cases, including 3,429 before the cutoff and 4,467 in the next three cycles.
+- `finite_band.py` reproduces the four examples. The option `--check` compares the bidiagonal calculation with independent fraction-free elimination on the moment matrix. It checks 8,082 active entries in 94 distinct systems, including 3,477 before the cutoff and 4,605 in the next three cycles. It also checks the endpoint-normalized rows against independent elimination for every admissible chain in that sample.
 - `near_resonance.py` compares the Cauchy pivot formula with both algorithms on either side of a repeated column node. At the two inputs separated from 1 by 2⁻⁴⁸ the signs differ, although both magnitudes are below 10⁻¹⁵. The repeated node itself is rejected.
 - `test_signs.py` checks (91) and (106) directly from two blocks of rational moments, including cases with common parameters and unsorted column exponents. The reference run covers 15,625 entries at and beyond the cutoff in 412 trials.
 - `check_eventual.py` uses triangular factorization of the moment matrix to compute the recurrence and its endpoint vector. It is an additional check of 2,916 entries in 42 cases.
 
-The test sets overlap. The [expected outputs](expected-v26/) were generated with CPython 3.12. The finite computations illustrate the statements. The argument for all subsequent rows is the sign formula in Theorem 4.29.
+The test sets overlap. The [expected outputs](expected-v27/) were generated with CPython 3.12. The finite computations illustrate the statements. The argument for all subsequent rows is the sign formula in Theorem 4.29.
 
 ## Test a choice of parameters
 
@@ -42,9 +42,42 @@ for first_column, entries in active_rows(a, b, alpha, cutoff):
 
 The two booleans describe strict positivity and nonnegativity on the entire structural band. Each generated row gives its first active column and the contiguous active entries. For fixed bandwidth, computing the initial rows by bidiagonal multiplication requires a number of field operations linear in the cutoff. The bit lengths of the rationals may grow. The dense elimination used by `--check` is separate from this cost.
 
+## A vanishing transition in Corollary 5.5
+
+The three cases below have the same cutoff and the same periodic signs. As the third row parameter passes through 11/6, the recurrence entry `T[0,2]` changes sign. At equality the band is nonnegative, the chain is irreducible and aperiodic, and the jump has probability zero.
+
+~~~python
+from fractions import Fraction as Q
+from research.finite_band import decide, transition_rows
+
+b = (0, 2, "5/2")
+alpha = ("1/2", 0)
+for t in ("109/60", "11/6", "37/20"):
+    a = (0, "3/2", t)
+    print(t, decide(a, b, alpha))
+
+a = (0, "3/2", "11/6")
+first, row = next(transition_rows(a, b, alpha))
+assert first == 0 and row == (Q(3, 7), Q(23, 42), Q(0), Q(1, 42))
+~~~
+
+| Third parameter | Strictly positive band | Nonnegative band | Markov chain |
+| --- | --- | --- | --- |
+| 109/60 | Yes | Yes | Yes |
+| 11/6 | No | Yes | Yes |
+| 37/20 | No | No | No |
+
+`transition_rows(a, b, alpha, n)` yields the first `n` rows as pairs containing the first column and the exact probabilities. If `n` is omitted, the cutoff is used. It checks the infinite-band criterion before returning any row, even when fewer rows are requested. Invalid chains raise `ValueError`.
+
+The endpoint formula in Proposition 5.2 gives `h[N] = d[N] * (zeta[N] + B[N]) * Y[N]`, where `d` is periodic. The same products give the probabilities `T[i,j] * h[j] / h[i]`. For fixed bandwidth, computing the requested rows and checking the criterion takes a number of field operations linear in the larger of the cutoff and the requested row count.
+
+## Verification history
+
+This version removes a repeated parameter set from v26 and adds the three cases above. The [v26 release](https://github.com/ManuelManas/mixed-chebyshev-jacobi-markov-verification/releases/tag/v26) is preserved.
+
 The [v23 release](https://github.com/ManuelManas/mixed-chebyshev-jacobi-markov-verification/releases/tag/v23) continues to provide the three- and four-weight polynomial certificates for Theorem 4.23 and Proposition 4.26.
 
-[Download the v26 programs and reference output](https://github.com/ManuelManas/mixed-chebyshev-jacobi-markov-verification/releases/download/v26/Verificacion_Jacobi_Mixed_PBF_2026-12-19_v26.zip).
+[Download the v27 programs and reference output](https://github.com/ManuelManas/mixed-chebyshev-jacobi-markov-verification/releases/download/v27/Verificacion_Jacobi_Mixed_PBF_2026-12-19_v27.zip).
 
 ## Read the certificates
 
