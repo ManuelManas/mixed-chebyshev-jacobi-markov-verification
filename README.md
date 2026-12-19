@@ -1,6 +1,50 @@
-# Verification of Markov Chains for Mixed-Type Chebyshev and Jacobi Systems
+# Exact tests for Markov Chains for Mixed-Type Chebyshev and Jacobi Systems
 
-Manuel Mañas · Verification release v23 · 1 December 2026
+Manuel Mañas · Verification release v26 · 19 December 2026
+
+Theorem 4.29 determines the signs of the entries in every sufficiently large row of the Jacobi recurrence. Corollary 5.5 characterizes when normalization at the right endpoint gives an irreducible, aperiodic Markov chain. The code evaluates the finite test using exact rational arithmetic.
+
+## Reproduce the calculations
+
+Use Python 3.9 or later and its standard library. Run the commands from the directory containing this file, with assertions enabled. All the inputs are given explicitly or generated from a fixed seed. No external data or network access is needed.
+
+~~~sh
+python3 research/finite_band.py
+python3 research/finite_band.py --check
+python3 research/near_resonance.py
+python3 research/test_signs.py
+python3 research/check_eventual.py
+~~~
+
+- `finite_band.py` reproduces the four examples. The option `--check` compares the bidiagonal calculation with independent fraction-free elimination on the moment matrix. It checks all 7,896 active entries in 92 test cases, including 3,429 before the cutoff and 4,467 in the next three cycles.
+- `near_resonance.py` compares the Cauchy pivot formula with both algorithms on either side of a repeated column node. At the two inputs separated from 1 by 2⁻⁴⁸ the signs differ, although both magnitudes are below 10⁻¹⁵. The repeated node itself is rejected.
+- `test_signs.py` checks (91) and (106) directly from two blocks of rational moments, including cases with common parameters and unsorted column exponents. The reference run covers 15,625 entries at and beyond the cutoff in 412 trials.
+- `check_eventual.py` uses triangular factorization of the moment matrix to compute the recurrence and its endpoint vector. It is an additional check of 2,916 entries in 42 cases.
+
+The test sets overlap. The [expected outputs](expected-v26/) were generated with CPython 3.12. The finite computations illustrate the statements. The argument for all subsequent rows is the sign formula in Theorem 4.29.
+
+## Test a choice of parameters
+
+From the same directory, use Python with exact rational inputs. Use strings for fractions, as in this example from the paper.
+
+~~~python
+from research.finite_band import decide, active_rows
+
+a = (0, "31/20", "8/5")
+b = ("1/2", 2, 3)
+alpha = ("-1/6", "1/6")
+
+cutoff, signs, positive, nonnegative = decide(a, b, alpha)
+assert (cutoff, signs, positive, nonnegative) == (4, (1, 1, 1), True, True)
+for first_column, entries in active_rows(a, b, alpha, cutoff):
+    print(first_column, min(entries))
+~~~
+
+The two booleans describe strict positivity and nonnegativity on the entire structural band. Each generated row gives its first active column and the contiguous active entries. For fixed bandwidth, computing the initial rows by bidiagonal multiplication requires a number of field operations linear in the cutoff. The bit lengths of the rationals may grow. The dense elimination used by `--check` is separate from this cost.
+
+The [v23 release](https://github.com/ManuelManas/mixed-chebyshev-jacobi-markov-verification/releases/tag/v23) continues to provide the three- and four-weight polynomial certificates for Theorem 4.23 and Proposition 4.26.
+
+[Download the v26 programs and reference output](https://github.com/ManuelManas/mixed-chebyshev-jacobi-markov-verification/releases/download/v26/Verificacion_Jacobi_Mixed_PBF_2026-12-19_v26.zip).
 
 ## Read the certificates
 

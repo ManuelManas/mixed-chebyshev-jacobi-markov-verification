@@ -1,0 +1,13 @@
+alpha: N* = 4  T[3,1] = -9/7000  first three minima: 5/7 5/168 25/3528
+all layer counts even, h positive: N* = 3  T[0,2] = -154/135
+5.2: N* = 4  T[3,2] = -363/5915  h[2] = -39/176
+4.30: N* = 4  minima: 10439/54740 281853/10701670 1127412/1049707925 6209811/682000000000
+K=0 131
+closing gap negative 338
+last row before cutoff violates (91) 95
+nonconstant signs 197
+rows 1940
+systems 412
+tail entries 15625
+with cancellation 293
+with unsorted alpha 254
