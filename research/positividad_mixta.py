@@ -85,7 +85,7 @@ def check():
             expected_sign=(-1)**(H[n%q]+H[(n+1)%q])
             assert expected_sign*rows[n+1][-2]>0
     print('36 signs of the next-to-highest superdiagonal from exact moments, including odd crossings and a cancellation.')
-    print('9 published row minima, all 19 rows by direct moments, and three negative Christoffel entries verified.')
+    print('4 printed and 5 further row minima, all 19 rows by direct moments, and three negative Christoffel entries verified.')
 
 
 if __name__=='__main__':

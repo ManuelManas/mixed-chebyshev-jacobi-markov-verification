@@ -1,8 +1,8 @@
-"""Contraste racional de la región BTP del teorema 5.15 y del ejemplo 5.37.
+"""Contraste racional de la región BTP del teorema 4.15 y del ejemplo 4.35.
 
 Se obtiene T directamente de los momentos: se calcula el factor L unitario
 y se resuelve L T = Lambda_q L. Se evalúan todos los menores iniciales de T
-permitidos por la banda hasta el orden 7. En el ejemplo 5.37 se calculan los
+permitidos por la banda hasta el orden 7. En el ejemplo 4.35 se calculan los
 cuatro determinantes de momentos que definen la entrada de U_2.
 """
 from fractions import Fraction as F
@@ -99,7 +99,7 @@ def check_classification():
                 minors += count
 
     assert (inside, outside, minors) == (36, 39, 3220)
-    print(f"Teorema 5.15: {inside + outside} casos, {minors} menores iniciales de órdenes 1 a 7.")
+    print(f"Teorema 4.15: {inside + outside} casos, {minors} menores iniciales de órdenes 1 a 7.")
     print(f"Dentro de la región: {inside} casos con todos los menores examinados positivos.")
     print(f"Fuera de la región: {outside} casos con al menos un menor examinado no positivo.")
 
@@ -125,7 +125,7 @@ def check_counterexample():
     assert denominator != 0
     actual = numerator / denominator
     assert actual == F(-104719, 19859375), actual
-    print(f"Ejemplo 5.37: los cuatro menores de momentos dan (U_2)[3,3] = {actual}.")
+    print(f"Ejemplo 4.35: los cuatro menores de momentos dan (U_2)[3,3] = {actual}.")
 
 
 if __name__ == "__main__":

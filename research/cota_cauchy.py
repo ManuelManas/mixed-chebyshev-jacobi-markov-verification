@@ -1,4 +1,4 @@
-"""Comprobación independiente del teorema 5.41 de Jacobi, v18, pp. 40-41.
+"""Comprobación independiente del teorema 4.39 para una matriz de Cauchy.
 
 Tomando p=q=2, a=b=(0,3/2), alpha=(0,1/2), todos los factores Gamma se
 cancelan. M[i,j]=1/(B[i]+z[j]), con B[2v]=v, B[2v+1]=v+3/2 y z[j]=1+j/2.

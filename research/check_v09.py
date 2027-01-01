@@ -104,9 +104,10 @@ for p,q,beta,omega,r in toeplitz_cases:
  if p==q==1:assert classical==returns,'exact Chebyshev-Jacobi overlap'
  report['Toeplitz'].append({'p':p,'q':q,'beta':list(map(str,beta)),'r':str(r),'Bernoulli_and_symbol_laws_equal':True,'absorption_deficits_exact':True,'return_rescaling_exact':True,'returns':list(map(str,returns))})
 
-tex=(W/'manuscript_under_test.tex').read_text()
+from sample_data import read_values
+tex=read_values()
 assert r'\label{eq:Jacobi-origin-return-exact}' in tex
-assert r'\frac{(s_0+a_1)_n}{(s_0+b_1+1)_n}' in tex
+assert r'\tfrac{(s_0+a_1)_n}{(s_0+b_1+1)_n}' in tex
 assert r'n^{-(\delta+1)}' in tex
 # The current article uses sections throughout, including its Chebyshev material.
 body = tex.split(r'\begin{document}', 1)[1]

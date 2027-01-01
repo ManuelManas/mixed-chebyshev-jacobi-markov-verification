@@ -10,7 +10,7 @@ transition_rows gives the first n rows of the Markov chain after
 checking nonnegativity on the entire band. It defaults to n = cutoff.
 active_rows yields pairs (first column, contiguous active entries).
 decide returns (cutoff, periodic signs, strictly positive, nonnegative)
-for the entire infinite structural band, using (91) for the tail.
+for the entire infinite structural band, using Theorem 4.29 for the tail.
 
 Let n be the number of rows processed. For transition_rows this is
 the larger of the requested count and the cutoff. For decide, the

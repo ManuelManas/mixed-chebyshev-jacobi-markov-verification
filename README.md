@@ -1,116 +1,73 @@
-# Exact tests for Markov Chains for Mixed-Type Chebyshev and Jacobi Systems
+# Markov Chains for Mixed-Type Chebyshev and Jacobi Systems
 
-Manuel Mañas · Verification release v27 · 19 December 2026
+Manuel Mañas · Verification files · 1 January 2027 · v29
 
-Theorem 4.29 determines the signs of the entries in every sufficiently large row of the Jacobi recurrence. Corollary 5.5 characterizes when normalization at the right endpoint gives an irreducible, aperiodic Markov chain. The code evaluates the finite test using exact rational arithmetic.
+This directory contains the programs, the tables and the numerical data for the paper. All calculations run offline with Python 3.9 or later and its standard library. The article gives the mathematical arguments, including the coefficient recurrences used in the three finite positivity checks.
 
-## Reproduce the calculations
+## Reproduce the results
 
-Use Python 3.9 or later and its standard library. Run the commands from the directory containing this file, with assertions enabled. All the inputs are given explicitly or generated from a fixed seed. No external data or network access is needed.
+Extract the entire archive and open a terminal in the directory containing this file. Keep Python assertions enabled.
 
 ~~~sh
-python3 research/finite_band.py
-python3 research/finite_band.py --check
-python3 research/near_resonance.py
-python3 research/test_signs.py
-python3 research/check_eventual.py
+python3 -B verify.py
 ~~~
 
-- `finite_band.py` reproduces the four examples. The option `--check` compares the bidiagonal calculation with independent fraction-free elimination on the moment matrix. It checks 8,082 active entries in 94 distinct systems, including 3,477 before the cutoff and 4,605 in the next three cycles. It also checks the endpoint-normalized rows against independent elimination for every admissible chain in that sample.
-- `near_resonance.py` compares the Cauchy pivot formula with both algorithms on either side of a repeated column node. At the two inputs separated from 1 by 2⁻⁴⁸ the signs differ, although both magnitudes are below 10⁻¹⁵. The repeated node itself is rejected.
-- `test_signs.py` checks (91) and (106) directly from two blocks of rational moments, including cases with common parameters and unsorted column exponents. The reference run covers 15,625 entries at and beyond the cutoff in 412 trials.
-- `check_eventual.py` uses triangular factorization of the moment matrix to compute the recurrence and its endpoint vector. It is an additional check of 2,916 entries in 42 cases.
+This command runs 52 test suites. It reports each result and writes the individual logs and a summary to research/results/. The calculations use exact rational or integer arithmetic for the sign tests. Some additional checks compare asymptotic expressions numerically. Test samples can overlap.
 
-The test sets overlap. The [expected outputs](expected-v27/) were generated with CPython 3.12. The finite computations illustrate the statements. The argument for all subsequent rows is the sign formula in Theorem 4.29.
+The archive contains all the values needed for these comparisons. If a copy of the article TeX is available, the optional command below reads the example values and timings directly from that file.
 
-## Test a choice of parameters
-
-From the same directory, use Python with exact rational inputs. Use strings for fractions, as in this example from the paper.
-
-~~~python
-from research.finite_band import decide, active_rows
-
-a = (0, "31/20", "8/5")
-b = ("1/2", 2, 3)
-alpha = ("-1/6", "1/6")
-
-cutoff, signs, positive, nonnegative = decide(a, b, alpha)
-assert (cutoff, signs, positive, nonnegative) == (4, (1, 1, 1), True, True)
-for first_column, entries in active_rows(a, b, alpha, cutoff):
-    print(first_column, min(entries))
+~~~sh
+python3 -B verify.py --manuscript /path/to/article.tex
 ~~~
 
-The two booleans describe strict positivity and nonnegativity on the entire structural band. Each generated row gives its first active column and the contiguous active entries. For fixed bandwidth, computing the initial rows by bidiagonal multiplication requires a number of field operations linear in the cutoff. The bit lengths of the rationals may grow. The dense elimination used by `--check` is separate from this cost.
+## Read the tables
 
-## A vanishing transition in Corollary 5.5
+[Tables.pdf](tables/Tables.pdf) gives the formulas, the numerical tables for the three positivity calculations and the timing results. [Tables.tex](tables/Tables.tex) is the corresponding source. The complete lists of nonzero monomial coefficients are supplied as plain CSV files. Each omitted monomial has coefficient zero.
 
-The three cases below have the same cutoff and the same periodic signs. As the third row parameter passes through 11/6, the recurrence entry `T[0,2]` changes sign. At equality the band is nonnegative, the chain is irreducible and aperiodic, and the jump has probability zero.
+| Paper | File | Contents |
+| --- | --- | --- |
+| Theorem 4.23 | [three_weights.csv](tables/three_weights.csv) | 39,602 terms of nine polynomials, with the six exponents in the order M, K, a, G, U, V |
+| Proposition 4.26 | [four_weights.csv](tables/four_weights.csv) | 65 coefficients of the nine numerators U, at the exact scale used in the proof |
+| Proposition 6.4 | [regions.csv](tables/regions.csv) | 8,536 terms of 99 polynomials, grouped by the cases in Table 3 |
+| Table 1 | [bench.txt](research/bench.txt) | The ten recorded cases, machine and interpreter, medians, row bounds, sample sizes and negative positions |
+
+For the first file, cases 1 to 7 follow the substitutions in the order in which they appear in the proof. II and III identify the other two divided differences. For the second file, G is the exponent of the indeterminate and the last two fields give an exact fraction. For the third, sigma is six times the final column exponent, and column_offset is the column index minus the row index. The parameters u and t in the CSV header are the exponents of the corresponding variables. The positions in a matrix are numbered from zero.
+
+~~~sh
+python3 -B research/check_coefficients.py
+python3 -B research/check_regions.py
+python3 -B research/check_rigidity.py
+~~~
+
+The first program recomputes all 48,203 nonzero coefficients. The second compares the coefficients in the monomial and Newton bases with the counts in Table 3. The last checks the common chains, including the change of scale of the Toeplitz coefficients, and examples in which equality fails.
+
+## Evaluate a single row and locate sign changes
+
+Run the following Python code from the directory containing this file.
 
 ~~~python
-from fractions import Fraction as Q
-from research.finite_band import decide, transition_rows
-
-b = (0, 2, "5/2")
-alpha = ("1/2", 0)
-for t in ("109/60", "11/6", "37/20"):
-    a = (0, "3/2", t)
-    print(t, decide(a, b, alpha))
+from research.local_rows import row, decide
 
 a = (0, "3/2", "11/6")
-first, row = next(transition_rows(a, b, alpha))
-assert first == 0 and row == (Q(3, 7), Q(23, 42), Q(0), Q(1, 42))
+b = (0, 2, "5/2")
+alpha = ("1/2", 0)
+start, entries = row(a, b, alpha, 0)
+assert start == 0
+assert tuple(map(str, entries)) == ("3/7", "23/42", "0", "1/42")
+assert decide(a, b, alpha) == (4, 4, {0: (0, 2)})
 ~~~
 
-| Third parameter | Strictly positive band | Nonnegative band | Markov chain |
-| --- | --- | --- | --- |
-| 109/60 | Yes | Yes | Yes |
-| 11/6 | No | Yes | Yes |
-| 37/20 | No | No | No |
+Use integers, rational strings or fractions.Fraction. The function row calculates the normalized row in Theorem 6.1 and returns the first column and all entries within the band. Negative values are allowed during the test.
 
-`transition_rows(a, b, alpha, n)` yields the first `n` rows as pairs containing the first column and the exact probabilities. If `n` is omitted, the cutoff is used. It checks the infinite-band criterion before returning any row, even when fewer rows are requested. Invalid chains raise `ValueError`.
+The decision in Theorem 6.3 returns the row bound, the number of rows sampled and a dictionary. Key −1 gives the first negative position in row order, breaking ties by column. Key 0 gives the first zero inside the band. A missing key means that the corresponding sign is absent. The matrix is stochastic precisely when key −1 is absent.
 
-The endpoint formula in Proposition 5.2 gives `h[N] = d[N] * (zeta[N] + B[N]) * Y[N]`, where `d` is periodic. The same products give the probabilities `T[i,j] * h[j] / h[i]`. For fixed bandwidth, computing the requested rows and checking the criterion takes a number of field operations linear in the larger of the cutoff and the requested row count.
-
-## Verification history
-
-This version removes a repeated parameter set from v26 and adds the three cases above. The [v26 release](https://github.com/ManuelManas/mixed-chebyshev-jacobi-markov-verification/releases/tag/v26) is preserved.
-
-The [v23 release](https://github.com/ManuelManas/mixed-chebyshev-jacobi-markov-verification/releases/tag/v23) continues to provide the three- and four-weight polynomial certificates for Theorem 4.23 and Proposition 4.26.
-
-[Download the v27 programs and reference output](https://github.com/ManuelManas/mixed-chebyshev-jacobi-markov-verification/releases/download/v27/Verificacion_Jacobi_Mixed_PBF_2026-12-19_v27.zip).
-
-## Read the certificates
-
-Certificate A.1 gives the nine polynomial expansions used in the three-weight classification (Theorem 4.23, manuscript v23, pp. 32–33). Certificate A.2 gives the nine rational-function identities for the four-weight example (Proposition 4.26, manuscript v23, p. 34). [Certificate A.1, pp. 1–2](https://github.com/ManuelManas/mixed-chebyshev-jacobi-markov-verification/releases/download/v23/Certificados_Jacobi_Mixed_PBF_2026-12-01_v23.pdf#page=1) · [Certificate A.2, pp. 2–3](https://github.com/ManuelManas/mixed-chebyshev-jacobi-markov-verification/releases/download/v23/Certificados_Jacobi_Mixed_PBF_2026-12-01_v23.pdf#page=2)
-
-The TeX tables and programs can be run together after extracting the [verification ZIP](https://github.com/ManuelManas/mixed-chebyshev-jacobi-markov-verification/releases/download/v23/Verificacion_Jacobi_Mixed_PBF_2026-12-01_v23.zip). The typeset certificates are also available [in the repository](certificates/appendix_v23.pdf), with their [TeX source](certificates/appendix_v23.tex).
-
-## Reproduce the certificates
-
-Use Python 3.9 or later and its standard library. Run these four commands from the directory containing this README.
+## Independent comparisons and timings
 
 ~~~sh
-python3 research/check_certificate_tables.py certificates/appendix_v23.tex
-python3 research/positividad_verificar.py certificates/appendix_v23.tex
-python3 research/check_four_weight_polynomials.py certificates/appendix_v23.tex
-python3 research/check_certificate_mutations.py certificates/appendix_v23.tex
+python3 -B research/local_rows.py --check
+python3 -B research/finite_band.py --check
+python3 -B research/audit_rows.py
+python3 -B research/bench.py
 ~~~
 
-1. The first command expands each multivariate polynomial in A.1 over the integers and checks the tabulated number of nonzero coefficients, their minimum and the boundary evaluation.
-2. The second checks each A.2 formula at 31 distinct rational values of the parameter and compares the recurrence entries with direct beta-moment elimination. It checks the removable boundary separately. Each printed numerator coefficient, prefactor and denominator shift must be strictly positive.
-3. The third constructs the nine divided differences independently from the four labelled exponents and cross-multiplies both sides over the exact polynomial ring in the parameter. All 65 printed numerator coefficients are positive, with least value 31875.
-4. The regression command runs both A.2 programs end to end on the original certificate and on five altered copies. The alterations change 43736 to −43736 or to 43737, reverse a denominator shift or prefactor, or duplicate a polynomial index. Both programs must accept the original and reject every alteration.
-
-## Correspondence with the v21 release
-
-In the v21 supplement, (85)–(86) identify the three functions Q₀, Q₁ and Q₂. In v23 they are the three unnumbered formulas immediately before Theorem 4.23 on p. 32. The function for the four-weight divided differences was (89) in v21 and is (84) on p. 33 in v23. The four-weight finite criterion is Theorem 4.25. The coefficient rule numbered (131) in the earlier supplement is (A.1) in this supplement. The coefficient and denominator tables agree in both releases. [Original v21 release](https://github.com/ManuelManas/mixed-chebyshev-jacobi-markov-verification/releases/tag/v21)
-
-## Historical 32-suite runner for the v21 manuscript
-
-Readers with the dated v21 manuscript source can also run the broader collection of checks on that source.
-
-~~~sh
-python3 verify.py /path/to/Jacobi_Mixed_PBF_2026-11-30_v21.tex
-~~~
-
-The historical runner checks the source SHA-256, 3c7cd634a17a53e9ac23689b5c76d182b8d829e6e70f7ca9b1f3f315e30a8c83, and reports the 32 individual results. The four commands above reproduce the certificates cited by v23 using only files supplied in this release.
+The first two programs compare the polynomial expansion with the calculation using bidiagonal factors and elimination of the moment matrix. The third compares 17,966 entries in 2,086 rows of 146 systems. The last repeats the timing experiment, separately from the other tests. It records the median of three calls. Timings depend on the machine. The program checks the row bounds and the locations of the negative entries before printing results.

@@ -83,8 +83,10 @@ T=recurrence(alpha,a,b,9)
 mins=[min(row[max(0,i-2):i+4]) for i,row in enumerate(T)]
 expected=list(map(F,['10439/54740','281853/10701670','1127412/1049707925','6209811/682000000000','275319/62968750','398470687252428/6342825267716027','865775223/259149027737600','16255547451/6334142412500','125484267863562/1173149644166885']))
 assert mins==expected and all(x>0 for x in mins)
-K=(a[-1]-b[0]).__floor__();cut=2+max(3*(K+1)+1,2)
-assert cut==9
+K = max(0, (a[-1] - b[0]).__floor__())
+M = (max(alpha) - min(alpha)).__floor__()
+cut = max(len(alpha) * (M + 1), len(alpha) + len(a) * K - 1)
+assert cut == 4
 AB,z,v,upper=constants(alpha,a,b)
 for n in range(1,100):assert sum(AB(j)[0]>AB(n)[1] for j in range(1,n+1))==(2 if n%3==0 else 0)
 
@@ -105,8 +107,9 @@ for r in range(2,7):
     assert den>0 and num>=bound*den,(r,k,n)
     bound_checks+=1
 
-tex=(W/'manuscript_under_test.tex').read_text()
-assert all(str(x) in tex for x in expected)
+from sample_data import read_values
+tex=read_values()
+assert all(str(x) in tex for x in expected[:cut])
 assert r'\(a_h\le b_h\)' in tex
 assert 'global criterion\nof' not in tex
 result={'all_passed':True,'new_pivot_entries':pivot_count,'full_lower_connector_entries':lower_count,

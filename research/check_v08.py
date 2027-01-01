@@ -84,7 +84,8 @@ for key in ['L1', 'L2', 'L3', 'U2', 'U1']:
 assert product[:N - 2] == P
 assert P[2][0] == F(1, 132)
 
-tex = (W / 'manuscript_under_test.tex').read_text()
+from sample_data import read_values
+tex = read_values()
 table = tex.split('% BEGIN v08 stochastic move probabilities', 1)[1].split(
     '% END v08 stochastic move probabilities', 1)[0]
 
@@ -119,7 +120,7 @@ terms = [A[2][2] * B[2][1] * C[1][0],
          A[2][1] * B[1][0] * C[0][0]]
 path_sum = sum(terms) * D[0][0] * E[0][0]
 assert path_sum == P[2][0]
-report = {'date': '2026-10-07', 'version': 'v08', 'all_passed': True,
+report = {'all_passed': True,
           'moment_arithmetic': 'exact rational', 'matrix_size': N,
           'table_entries_read_from_tex': 15, 'complements_checked': 15,
           'factorization_rows_compared': N - 2,

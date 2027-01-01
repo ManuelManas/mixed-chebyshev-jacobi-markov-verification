@@ -1,0 +1,51 @@
+\documentclass[a4paper]{article}
+\usepackage[margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,mathtools,booktabs}
+\providecommand{\coloneq}{\coloneqq}
+\begin{document}
+\section*{Reference values for the regression tests}
+\paragraph{First four row minima in the example with \(a_h\le b_h\).}
+\[
+10439/54740,\quad 281853/10701670,\quad
+ 1127412/1049707925,\quad 6209811/682000000000.
+\]
+\paragraph{Origin return moments.}
+\begin{equation}\label{eq:Jacobi-origin-return-exact}
+ u_n\coloneq(P^n)_{0,0}
+ =\tfrac{(s_0+a_1)_n}{(s_0+b_1+1)_n}
+       \prod_{h=2}^{q}\tfrac{(s_0+a_h)_n}{(s_0+b_h)_n}.
+\end{equation}
+\begin{equation}\label{eq:Jacobi-origin-return-asymptotic}
+ u_n\sim\frac1{\mu_0}n^{-(\delta+1)},\qquad n\to\infty.
+\end{equation}
+\paragraph{Move probabilities in the example of bandwidth \((3,2)\).}
+% BEGIN v08 stochastic move probabilities
+\[
+\begin{array}{c|c|ccc}
+\text{factor}&\text{move}&n=0&n=1&n=2\\
+\hline\noalign{\vskip 3pt}
+\widehat L_1&n\mapsto n-1&0&\frac{1}{7}&\frac{1}{5}\\[1mm]
+\widehat L_2&n\mapsto n-1&0&\frac{1}{8}&\frac{2}{11}\\[1mm]
+\widehat L_3&n\mapsto n-1&0&\frac{1}{9}&\frac{1}{6}\\[1mm]
+\widehat U_2&n\mapsto n+1&\frac{17}{20}&\frac{48}{65}&\frac{157}{221}\\[1mm]
+\widehat U_1&n\mapsto n+1&\frac{1}{6}&\frac{25}{51}&\frac{91}{176}
+\end{array}
+\]
+% END v08 stochastic move probabilities
+\paragraph{Measured times in milliseconds.}
+\begin{center}
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+&\multicolumn{2}{c}{\(x=0\)}&\multicolumn{2}{c}{\(x=-1/2\)}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+\(H\)& Bidiagonal scan & Intervals & Bidiagonal scan & Intervals\\
+\midrule
+\(10^{2}\) & 35.484 & 9.200 & 36.327 & 9.154\\
+\(10^{3}\) & 4808.655 & 9.766 & 4893.560 & 9.891\\
+\(10^{6}\) & --- & 12.107 & --- & 12.457\\
+\(10^{18}\) & --- & 23.878 & --- & 24.568\\
+\(10^{60}\) & --- & 150.949 & --- & 154.885\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{document}

@@ -5,11 +5,7 @@ from math import prod, log, lgamma, exp
 from pathlib import Path
 import json
 
-source=Path(__file__).with_name('check_exact_region.py')
-if not source.exists():
- source=Path(__file__).resolve().parents[1]/'jacobi_global_regions_2026-10-07/check_exact_region.py'
-ns={};exec(source.read_text().split('results={}')[0],ns)
-det,lu,moment,recurrence,constants=[ns[x] for x in ['det','lu','moment','recurrence','constants']]
+from check_exact_region import det, lu, moment, recurrence, constants
 
 def inverse_lower(L):
  n=len(L);Q=[[F(i==j) for j in range(n)] for i in range(n)]

@@ -1,4 +1,4 @@
-"""Check the monic type-II polynomials of Theorem 6.8 using rational arithmetic.
+"""Check the monic type-II polynomials of Theorem 5.8 using rational arithmetic.
 
 The Jacobi construction uses the step-line moment functionals and polynomial
 elimination. The independent target uses the constant recurrence (8.25) of

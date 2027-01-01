@@ -20,8 +20,7 @@ def main(source):
     research = Path(__file__).resolve().parent
     scripts = [research / "positividad_verificar.py", research / "check_four_weight_polynomials.py"]
     text = source.read_text(encoding="utf-8")
-    # Mutations act on the literal tables. The same source can be the archived
-    # appendix, the standalone certificate or the complete original v21 TeX.
+    # Each test changes a single item in a temporary copy of Tables.tex.
     prefix, tables = text.rsplit("The positive constants and denominator data are", 1)
     prefix += "The positive constants and denominator data are"
     cases = [

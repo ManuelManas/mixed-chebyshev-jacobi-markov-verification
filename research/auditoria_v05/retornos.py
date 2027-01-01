@@ -1,4 +1,4 @@
-"""Verificaciones exactas de la auditoría Jacobi v12. Sólo biblioteca estándar."""
+"""Verificaciones exactas de los retornos de las cadenas de Jacobi. Sólo biblioteca estándar."""
 from fractions import Fraction as Q
 from math import comb, factorial
 

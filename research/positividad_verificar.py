@@ -11,7 +11,7 @@ from pathlib import Path
 import re
 import sys
 
-DEFAULT = Path(__file__).with_name("manuscript_under_test.tex")
+DEFAULT = Path(__file__).resolve().parents[1] / "tables/Tables.tex"
 SOURCE = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT
 
 

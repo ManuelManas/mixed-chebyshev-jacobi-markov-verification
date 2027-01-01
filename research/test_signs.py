@@ -1,4 +1,4 @@
-"""Independent exact check of (91) and (106), Python 3.9+, no extra libraries.
+"""Independent exact check of the tail signs and the endpoint formula, Python 3.9+, no extra libraries.
 Use fraction-free elimination on two moment blocks and solve T U = W.
 No Newton factors or file from the manuscript's test suite is needed."""
 from fractions import Fraction as Q
@@ -84,7 +84,7 @@ def test(data,c):
     c['K=0']+=(K==0)
     c['nonconstant signs']+=(min(eps)<0)
     c['with unsorted alpha']+=(tuple(sorted(x))!=x)
-    c['last row before cutoff violates (91)']+=any(T[start-1][j]*eps[(start-1)%q]*eps[j%q]<=0 for j in range(max(0,start-1-p),start+q))
+    c['last row before cutoff violates the tail sign rule']+=any(T[start-1][j]*eps[(start-1)%q]*eps[j%q]<=0 for j in range(max(0,start-1-p),start+q))
     if min(eps)>0:
         assert all(min(row)>=0 for row in T[start:])
     if all(min(row)>=0 for row in T[:start]) and min(eps)>0:

@@ -58,4 +58,3 @@ def inverse_columns(coef,r,N):
    for j in range(min(n+1,r)):Q[n][j]+=value*Q[n-1][j]
  return Q
 def delta(values):return [b-a for a,b in zip(values,values[1:])]
-

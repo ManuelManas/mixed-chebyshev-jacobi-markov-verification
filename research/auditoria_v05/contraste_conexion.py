@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Finite exact check of Proposition 5.4, Jacobi manuscript v18.
+"""Finite exact check of Proposition 4.4.
 
 Uses only the Python 3 standard library. For every admissible pair of
 increasing lists of a given length, compare the prefix criterion with
@@ -100,7 +100,7 @@ def minor_positions(q):
 
 
 def main():
-    print("Comprobación exacta de la proposición 5.4, manuscrito Jacobi v18.")
+    print("Comprobación exacta de la proposición 4.4.")
     print("Listas crecientes en {0,...,6}, con a_h <= b_h. Un par ordenado de listas por matriz.")
     print("Todos los menores no vacíos permitidos por el patrón triangular, incluidos sus ceros.")
     print("Cada fila se contrasta además con la base de Newton en los tres nodos 11, 17 y 23.")

@@ -2,7 +2,7 @@
 
 Independent implementation. Sparse monomials are encoded with six five-bit
 slots (each degree is at most 8). Homogenization is performed by Horner,
-one variable at a time, not with the coefficient counting routine in v09.
+one variable at a time.
 """
 from collections import defaultdict
 from math import prod
