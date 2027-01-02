@@ -1,0 +1,5 @@
+beta=(1/2,0), P positiva en la banda y T[0,1] = -16/35
+beta=(5/4,3/2,0), mínimos de P en las seis filas iniciales
+36/1547, 125/9009, 1/2880, 9464/885225, 14/1615, 1/3360
+210 sistemas y 3178 filas verificadas.
+Sistemas con P no negativa y alguna entrada negativa en T: 96

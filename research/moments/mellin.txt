@@ -1,0 +1,6 @@
+p 2 q 2 filas 18 componentes de h 20 OK
+p 2 q 3 filas 18 componentes de h 21 OK
+p 3 q 2 filas 18 componentes de h 20 OK
+p 1 q 1 filas 18 componentes de h 19 OK
+p 2 q 1 filas 18 componentes de h 19 OK
+p 2 q 2 filas 18 componentes de h 20 OK

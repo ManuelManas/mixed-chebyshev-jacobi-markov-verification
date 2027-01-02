@@ -1,0 +1,7 @@
+Contraejemplo de paridad global insuficiente
+Fila 0 mínimo P 1/21 mínimo T -39/7 h 1 T01 -16/35
+Fila 1 mínimo P 1/320 mínimo T -729/640 h -1/2  
+Fila 2 mínimo P 4/1547 mínimo T -17417/132600 h -1/45  
+(8, 39, False, True, False, False)
+458 sistemas 5796 filas 36445 entradas
+Cuentas (paridad, P>=0, T>=0, minT=0) Counter({(False, False, False, False): 152, (True, False, False, False): 117, (False, True, False, False): 115, (True, True, True, False): 74})

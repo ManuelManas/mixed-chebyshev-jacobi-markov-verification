@@ -1,514 +1,149 @@
 \documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=26mm,bottom=25mm,headheight=15pt,headsep=11mm,footskip=14mm]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
-\usepackage[english]{babel}
-\usepackage[left=26mm,right=26mm,top=27mm,bottom=26mm]{geometry}
-\usepackage{amsmath,amssymb,mathtools,newtxtext,newtxmath,microtype}
-\usepackage{booktabs,fancyhdr}
+\usepackage{amsmath,booktabs,xcolor,newtxtext,newtxmath,helvet,fancyhdr,microtype}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Tables for exact sign tests in Jacobi recurrences},pdfauthor={Manuel Mañas}}
-\newcommand{\Nzero}{\mathbb N_0}
-\providecommand{\coloneq}{\coloneqq}
-\let\largeprod\prod
-\renewcommand{\prod}{\DOTSB\mathop{\mathchoice
- {\textstyle\largeprod}{\textstyle\largeprod}
- {\scriptstyle\largeprod}{\scriptscriptstyle\largeprod}}\nolimits}
-\setlength{\headheight}{15pt}
+\hypersetup{pdftitle={Jacobi multiple orthogonal polynomials of mixed type | Tables and computations},pdfauthor={Manuel Ma\~nas}}
+\definecolor{ink}{HTML}{182B40}
+\definecolor{muted}{HTML}{475B70}
+\definecolor{greenink}{HTML}{006957}
+\definecolor{blue}{HTML}{214F99}
+\color{ink}
 \pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\small\scshape Jacobi recurrences}
-\fancyhead[R]{\small\itshape Exact sign tests}
-\renewcommand{\thesubsection}{\arabic{subsection}}
-\newcommand{\tabletitle}[1]{\par\medskip\refstepcounter{table}%
-  \noindent\textbf{Table \thetable.}\quad #1\par\nobreak}
-\fancyfoot[C]{\small\thepage}
-\setlength\parindent{0pt}
-\setlength\parskip{4pt}
-\setlength\emergencystretch{1.5em}
-\newcommand{\head}[1]{\par\medskip{\bfseries #1}\par\nobreak}
-\newcommand{\continued}[1]{\par{\large\bfseries #1}\par\smallskip}
-\raggedbottom
+\fancyhead[L]{\small\sffamily\bfseries MARKOV CHAINS AND POSITIVITY REGIONS}
+\fancyhead[R]{\small\sffamily\color{muted}Manuel Ma\~nas}
+\fancyfoot[L]{\small\sffamily\color{muted}Jacobi multiple orthogonal polynomials of mixed type}
+\fancyfoot[R]{\small\sffamily\bfseries\color{greenink}\thepage\ / 3}
+\renewcommand{\headrulewidth}{0.5pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{14pt}
+\newcommand{\lead}[2]{{\sffamily\small\bfseries\color{greenink}#1\par}\vspace{2pt}{\sffamily\LARGE\bfseries #2\par}\vspace{4pt}}
+\newcommand{\topic}[1]{\par\addvspace{14pt}{\sffamily\bfseries\large\color{greenink}#1\par}\nopagebreak}
+\newenvironment{grid}[1]{\par\smallskip\begingroup\centering\renewcommand{\arraystretch}{1.35}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule}{\bottomrule\end{tabular*}\par\endgroup}
+\newcommand{\file}[1]{{\small\ttfamily\color{muted}\detokenize{#1}}}
+\input{table_data}
 \begin{document}
-\thispagestyle{plain}
-\begin{center}
-{\LARGE\bfseries Tables for exact sign tests in Jacobi recurrences\par}
-\medskip
-Manuel Ma\~nas\qquad \href{https://orcid.org/0000-0003-3764-5737}{\small ORCID 0000-0003-3764-5737}
-\end{center}
+\lead{01 \quad ENTRYWISE POSITIVITY}{How the order of the exponents changes the signs}
+For the Pi\~neiro weights \(x^{\alpha_i+\beta_j}\), \(T\) denotes the monic recurrence
+and \(P=H^{-1}TH\) its normalization, where \(H=\operatorname{diag}[h_n]_{n\ge0}\)
+and \(h_n=B_n(1)\). Indices start at zero. Minima refer to entries inside the band.
 
-Tables 1 and 2 give the polynomial data for Theorem~4.23 and
-Proposition~4.26 of \emph{Markov Chains for Mixed-Type Chebyshev and
-Jacobi Systems}. Table~3 verifies the family in Proposition~6.4
-where a single negative entry can occur arbitrarily late.
-The final page gives the timings and the command for checking the tables.
+\topic{A stochastic normalization with a change of sign}
+Take \(\alpha=(0)\), \(\beta=(1/2,0,1/4)\). Theorem 3.7 counts the larger predecessors
+of each row exponent separately. The total is even, yet \(h_1<0\) and
+\(T_{0,1}=-16/35\). Every entry of \(P\) in its band is positive.
+\begin{grid}{lcccc}
+Row \(n\)& \(I_{n+1}\) & \(h_n\) & Minimum of \(P\) & Minimum of \(T\)\\\midrule
+\ParityRows
+\end{grid}
 
-For the first two tables, take the Jacobi--Pi\~neiro weights
-\(x^{\alpha_i}(1-x)^\gamma\) on \((0,1)\), with
-\(\alpha_i,\gamma>-1\) and \(\alpha_i-\alpha_j\notin\mathbb Z\) for \(i\ne j\).
-Write \(b_N^{(j)}\) for the entry in column \(N-j\) of row \(N\) in
-the monic recurrence, and \((z)_d\coloneq\prod_{h=0}^{d-1}(z+h)\).
+\topic{Example 3.8 \quad All 36 orders of the same two lists}
+The original lists are \(\alpha=(3/4,-1/2,5/4)\) and \(\beta=(5/4,3/2,0)\).
+The code \(213\) interchanges the first two exponents in the indicated list.
+Each row specifies a column order \(\alpha\) and each column a row order \(\beta\).
+\begin{grid}{lcccccc}
+\(\alpha\backslash\beta\)&123&132&213&231&312&321\\\midrule
+\Orders
+\end{grid}
+{\small\textcolor{greenink}{\textbf{B}} \ Both bands are strictly positive in four cases.
+\textcolor{blue}{\textbf{P}} \ Only the band of \(P\) is strictly positive in twelve cases.
+A dash indicates a negative entry in each matrix, for the remaining twenty cases.}
 
-\subsection{Three weights and the finite sign tests}
-\label{app:JP-p3-polynomial}
-
-Put \(G\coloneq\gamma+1\), \(a\coloneq1+\min_i\alpha_i\). Outside the region
-of span less than one, the two candidate orders have \(m\ge1\) integral,
-\(0<u,v<1\), \(u\ne v\), and
-\[
-\begin{array}{ll}
- \mathrm{II}&\boldsymbol\alpha=(a+m+u-1,a-1,a+m+v-1),\\
- \mathrm{III}&\boldsymbol\alpha=(a+m+u-1,a+m+v-1,a-1).
-\end{array}
-\]
-For an integer \(R\ge1\) put \(S\coloneq(m-R+u)(m-R+v)(R+a-1)\) and define
-\begin{align*}
- Q_0(R)&\coloneq
- \frac{S(4R+m+a+u+G-4)_4}
- {(R+u-v)(R+m+u)(R+m+a+u-1)(4R+a+G-4)_4},\\
- Q_1(R)&\coloneq
- \frac{S(4R+m+a+v+G-3)_4}
- {(R-u+v)(R+m+v)(R+m+a+v-1)(4R+a+G-3)_4},\\
- Q_2(R)&\coloneq
- \frac{RS(4R+m+a+u+G-1)_4}
- {(R+1+u-v)(R+1)(R+m+u+1)(R+m+a+u)(4R+a+G-2)_4}.
-\end{align*}
-Let \(N_j,D_j\) be the displayed numerator and denominator of \(Q_j\),
-with \(S\) expanded as above, and put \(H_j\coloneq D_j-N_j\).
-All three denominators are positive. In order II the signs of \(b_{3R}^{(2)}\)
-and \(b_{3R+1}^{(2)}\) are the signs of \(H_0,H_1\). In order III those of
-\(b_{3R+1}^{(2)}\) and \(b_{3R+2}^{(2)}\) are the signs of \(H_1,H_2\).
-The respective last indices \(R\) to be tested for \(H_0,H_1,H_2\) are
-\[
- L_0\coloneq\max\{1,\lfloor m/2\rfloor\},\qquad
- L_1\coloneq\lfloor m/2\rfloor,\qquad
- L_2\coloneq\lfloor(m-1)/2\rfloor.
-\]
-A zero upper bound gives an empty test. Table~1 proves \(H_j>0\)
-for \(R>L_j\) and treats the remaining residue in each order.
-
-\head{Coefficient rule}
-After substitution for \(m,R\), write \(w\coloneq(M,K,a,G)\). For a polynomial
-\(H(w,u,v)\) of degrees at most \(d,e\) in \(u,v\), put
-\[
- \mathfrak T_{d,e}H\coloneq(1+U)^d(1+V)^e
- H\left(w,\tfrac{U}{1+U},\tfrac{V}{1+V}\right).
-\]
-For \(\eta\in\Nzero^4\), \(w^\eta\coloneq\prod_{h=1}^4 w_h^{\eta_h}\), the binomial theorem gives
-\[
- [w^\eta U^rV^s]\mathfrak T_{d,e}H
- =\sum_{i=0}^{\min(d,r)}\sum_{j=0}^{\min(e,s)}
- \binom{d-i}{r-i}\binom{e-j}{s-j}[w^\eta u^iv^j]H .
-\]
-Brackets extract coefficients. Out-of-range binomial coefficients vanish.
+\topic{Example 3.9 \quad A transition vanishes}
+Take \(\alpha=(3/2,0,t)\), \(\beta=(1/2,2/3,0)\).
+Here \(P_{3,1}=(25-13t)/280\). The minimum \(m_n\) in row \(n\) excludes this
+entry when \(n=3\). All rows from index six onward have strictly positive entries in the band.
+\begin{grid}{lccccccc}
+\(t\)& \(P_{3,1}\)& \(m_0\)& \(m_1\)& \(m_2\)& \(m_3\)& \(m_4\)& \(m_5\)\\\midrule
+\Boundary
+\end{grid}
+At \(t=25/13\) the transition from three to one is the only one lost.
+The chain remains irreducible.
 
 \newpage
-\continued{Seven substitutions and two divided differences}
+\lead{02 \quad MINORS AND FACTORS}{Three distinctions between positivity conditions}
+A positive transition probability tests one entry. Banded total positivity
+requires every minor allowed by the band to be positive.
+A full positive bidiagonal factorization requires positive entries along
+both diagonals of each factor.
 
-\head{Indices beyond the finite tests}
-Take \(M,K\in\Nzero\) and retain the rows with \(m\ge1\). For \(H_0\)
-split \(m\) into even values, odd values at least three, and \(m=1\).
-For \(H_1,H_2\) only the parity of \(m\) matters. The first value in
-each progression is \(R=L_j+1\), and increasing \(K\) runs through
-all subsequent indices. The coefficient rule gives the following data.
-The last three columns count the nonzero coefficients, give their minimum
-and record the value \(E\) of the transformed polynomial at
-\((M,K,a,G,U,V)=(0,0,1,1,1,1)\).
-\tabletitle{Seven substitutions for the three polynomials \(H_j\)}
-\begingroup\renewcommand{\arraystretch}{1.2}
-\[
-\begin{array}{c|c|c|c|r|r|r}
- H&R&m&(d,e)&\#&\min&E\\ \hline
- H_0&M+1+K&2M&(5,1)&3122&1&13815\\
- H_0&M+2+K&2M+3&(5,1)&3300&2&7579278\\
- H_0&2+K&1&(5,1)&900&3&4538142\\
- H_1&M+1+K&2M&(1,5)&3140&1&42831\\
- H_1&M+1+K&2M+1&(1,5)&3280&1&124695\\
- H_2&M+1+K&2M+2&(5,1)&4680&2&3438855\\
- H_2&M+1+K&2M+1&(5,1)&4680&2&2571255
-\end{array}
-\]
-\endgroup
-The rows with \(m=2M\) use \(M\ge1\) in the classification. Their polynomial
-expansions also hold at \(M=0\), so the same evaluation defines \(E\)
-in all seven rows.
+\topic{Example 3.6 \quad Positive entries and a negative minor}
+Take \(\alpha=(-1/6,1/6)\), \(a=(0,31/20,8/5)\), \(b=(1/2,2,3)\).
+For these data the finite test for \(T\) requires four rows, containing
+21 entries inside the band.
+\begin{grid}{lcc}
+Row \(n\)& Column indices & Minimum of \(T\)\\\midrule
+\Exterior
+\end{grid}
+All entries in the band are positive. In the sequence \(\mathcal I^+_{2,N}\)
+of upper initial minors, orders one through 49 give positive values.
+The first negative value occurs at order 50. The 50 exact determinants
+are in \file{example_3_6_minors.csv}.
 
-\head{The two remaining residues}
-For \(k\in\{0,2\}\) put
-\[
- n(z)\coloneq(z+R)\prod_{h=1}^3(z-\alpha_h+R),
- \qquad d_k(z)\coloneq(z+G+4R+k-3)_4,
- \qquad f_k\coloneq n/d_k.
-\]
-In order II, take \(x=\alpha_3\) and \(y=\alpha_1+1\). The sign of
-\(b_{3R+2}^{(2)}\) is the sign of \([x,y]f_2\), the slope between the
-two nodes. Since \(y-x=1+u-v>0\), its sign equals that of
-\[
- H_{\mathrm{II}}\coloneq n(y)d_2(x)-n(x)d_2(y).
-\]
-In order III, take \(x=\alpha_1\) and \(y=\alpha_2\). The sign of
-\(b_{3R}^{(2)}\) equals that of \([x,y]f_0\), hence that of
-\[
- H_{\mathrm{III}}\coloneq\frac{n(x)d_0(y)-n(y)d_0(x)}{x-y}.
-\]
-In both cases \(d_k(x)d_k(y)>0\). The numerator in the last expression
-vanishes on \(u=v\), so division by \(x-y=u-v\) is exact in the
-polynomial ring. With \(m=M+1\), \(R=K+1\), the same rule gives
-\par\noindent\textbf{Table 1 (continued).}\quad Two remaining divided differences
-\begingroup\renewcommand{\arraystretch}{1.2}
-\[
-\begin{array}{c|c|r|r|r}
- H&(d,e)&\#&\min&E\\ \hline
- H_{\mathrm{II}}&(5,5)&9625&2&89160240\\
- H_{\mathrm{III}}&(4,4)&6875&2&1762520
-\end{array}
-\]
-\endgroup
+\topic{Examples 4.21 and 4.22 \quad Changing the column order}
+For \(a=(0,3/2,7/4)\) and \(b=(1,5/2,11/4)\), both column orders give
+banded total positivity. The lower limit \(\kappa^-_{1,\infty}\) distinguishes them.
+\begin{grid}{lcc}
+Column exponents & \(\kappa^-_{1,\infty}\) & Full positive factorization exists\\\midrule
+\((1/2,0)\)&\(\valReverse\)& No\\
+\((0,1/2)\)&\(\valLower\)& Yes\\
+\end{grid}
+For \(\alpha=(0,1/2)\) the Newton factors are positive. The prescribed
+Christoffel factors have \((U_1)_{2,2}=\valFirst\) and \((U_2)_{2,2}=\valSecond\).
+Proposition 4.23 gives the two upper limits
+\(\kappa^+_{1,\infty}=\valUpperOne\) and \(\kappa^+_{2,\infty}=\valUpperTwo\).
 
-\head{Strict positivity}
-Expand the affine factors, collect like monomials and apply the coefficient
-rule. Each of the nine minima is positive. Since \(E>0\), some positive
-term is independent of \(M,K\). It follows that every transformed polynomial
-is strictly positive for \(a,G,U,V>0\), including at \(M=0\) or \(K=0\).
-The substitutions \(U=u/(1-u)\), \(V=v/(1-v)\) now give all nine strict
-inequalities. The table can be reconstructed using integer arithmetic.
+\topic{Example 4.26 \quad Four positive corner minors}
+Take \(\alpha=(0)\), \(a=(0,1/10,6/5,7/5,8/5)\),
+\(b=(1,11/10,11/5,12/5,13/5)\).
+The lower-left corner minors \(E_s\) of order \(5-s\) of the connection matrix \(C\)
+have the following values.
+\begin{grid}{cccc}
+\(E_1\)&\(E_2\)&\(E_3\)&\(E_4\)\\\midrule
+\(\valCornerOne\)&\(\valCornerTwo\)&\(\valCornerThree\)&\(\valCornerFour\)\\
+\end{grid}
+The minor on rows \(1,2,3\) and columns \(0,1,2\) of \(C\) is
+\(\valNegativeMinor\). The corresponding minor of \(K\) is \(\valRelatedMinor\).
+The prescribed factor \(U_2\) has \((U_2)_{3,3}=\valLater\).
 
 \newpage
-\subsection{Four weights and nine divided differences}
-\label{app:JP-p4-polynomial}
-
-Take the labelled exponents and their increasing rearrangement
-\[
- \boldsymbol\alpha=(2/5,-4/5,3/5,-7/10),
- \qquad\boldsymbol\beta=(-4/5,-7/10,2/5,3/5).
-\]
-Here \(M\coloneq\lfloor\beta_4-\beta_1\rfloor=1\).
-The ordered gaps from \(\beta_1\) are \(1/10,1+1/5,1+2/5\), and
-\(\max\{\alpha_2,\alpha_3,\alpha_4\}<\alpha_1+1\).
-Under the finite criterion of Theorem~4.25 these inequalities
-leave nine entries to check before row \(4(M+1)=8\).
-
-\head{Divided differences}
-Extend the labels by \(\widetilde\alpha_i\coloneq\alpha_i\) for
-\(i\in\{1,\ldots,4\}\) and \(\widetilde\alpha_{i+4}\coloneq
-\widetilde\alpha_i+1\). For \(N=4R+k\), \(k\in\{0,1,2,3\}\), put
-\(G\coloneq\gamma+1\) and define
-\[
- F_{R,k}^{(j)}(z)\coloneq
- \frac{(z+R)\prod_{\nu=1}^4(z-\alpha_\nu+R)}
-      {(z+G-1+5R+k-j)_{j+2}},\qquad
- Z_{N,j}\coloneq\{\widetilde\alpha_{k+1},\ldots,\widetilde\alpha_{k+5-j}\}.
-\]
-For \(j=2\) take \(N\in\{3,\ldots,7\}\), and for \(j=3\) take
-\(N\in\{4,\ldots,7\}\). The required signs are those of
-\[
- \Delta_{N,j}\coloneq
- \sum_{z\in Z_{N,j}}
- \frac{F_{R,k}^{(j)}(z)}{\prod_{y\in Z_{N,j}\setminus\{z\}}(z-y)} .
-\]
-For \((N,j)=(3,2)\) cancel the factor \(z-\alpha_4\) before evaluation.
-In fact \(F_{0,3}^{(2)}(z)=(z-\alpha_4)g(z)\), where
-\[
- g(z)\coloneq\frac{z\prod_{\nu=1}^3(z-\alpha_\nu)}{(z+G)_4},
- \qquad
- \Delta_{3,2}=\frac{g(\alpha_1+1)-g(\alpha_2+1)}{\alpha_1-\alpha_2}.
-\]
-This follows first at regular parameters by cancelling the common factor
-in the two nonzero summands. The two remaining nodes are positive,
-so the resulting identity extends to \(G=7/10\), where the deleted
-summand would take the indeterminate form \(0/0\).
-
-\head{Factorization over the rationals}
-Each divided difference reduces to
-\[
- \Delta_{N,j}=\kappa_{N,j}
- \frac{P_{N,j}(G)}{\prod_{c\in\mathcal D_{N,j}}(G+c/10)}.
-\]
-\begingroup\renewcommand{\arraystretch}{1.17}
-\tabletitle{Positive factors and denominator shifts for four weights}
-The positive constants and denominator data are indexed by row \(N\) and offset \(j\).
-\[
-\begin{array}{c|c|l}
- (N,j)&\kappa_{N,j}&\mathcal D_{N,j}\\ \hline
- (3,2)&1/15625&2,12,14,22,24,32,34,44\\
- (4,2)&1/3906250&12,22,24,26,32,34,36,42,44,46,54,56\\
- (4,3)&1/781250&2,12,14,22,24,32,34,42,44,54\\
- (5,2)&9/15625000&22,23,32,33,36,42,43,46,52,53,56,66\\
- (5,3)&9/390625&12,22,26,32,36,42,46,52,56,66\\
- (6,2)&3/39062500&33,43,46,53,54,56,63,64,66,74,76,84\\
- (6,3)&9/3125000&23,33,36,43,46,53,56,63,66,76\\
- (7,2)&1/39062500&43,52,53,62,63,64,72,73,74,82,84,94\\
- (7,3)&3/3125000&33,43,53,54,63,64,73,74,84,94
-\end{array}
-\]
-
-\endgroup
-The denominator is positive on the whole half-line \(G>0\).
-
-\newpage
-\continued{Four weights and the numerator polynomials}
-\par\noindent\textbf{Table 2 (continued).}\quad The coefficient vectors below use increasing powers of \(G\).
-\begin{align*}
- P_{3,2}:\;&(43736,340490,466125,215750,31875),\\
- P_{4,2}:\;&(298208889792,928739639808,1218269256660,882178019000,\\
- &\quad386797646875,105410975000,17473468750,1613750000,63671875),\\
- P_{4,3}:\;&(21361032,158802750,244329125,145166875,36896875,3359375),\\
- P_{5,2}:\;&(275343274008,645962578734,653402292085,372256198250,\\
- &\quad130685218125,28959050000,3957187500,305000000,10156250),\\
- P_{5,3}:\;&(59912424,122252250,91491125,31910625,5246875,328125),\\
- P_{6,2}:\;&(271754299688256,435726731779560,302407547291400,118684902162500,\\
- &\quad28816673088125,4433454500000,422176906250,22755312500,531640625),\\
- P_{6,3}:\;&(3072529152,4053358500,2063653500,508439375,60787500,2828125),\\
- P_{7,2}:\;&(2341703563985664,3147725158742340,1839263064481750,610239869937500,\\
- &\quad125756508355625,16484659437500,1342443406250,62102187500,1249609375),\\
- P_{7,3}:\;&(146947968288,149916130950,59894753125,11727026875,1126446875,42509375).
-\end{align*}
-
-
-\head{Reconstruction from the nodes}
-For a regular pair \((N,j)\), write the summand at \(z\in Z_{N,j}\)
-as \(u_z/D_z(G)\), where
-\[
- u_z\coloneq
- \frac{(z+R)\prod_{\nu=1}^{4}(z-\alpha_\nu+R)}
-      {\prod_{y\in Z_{N,j}\setminus\{z\}}(z-y)},
- \qquad D_z(G)\coloneq(z+G-1+5R+k-j)_{j+2}.
-\]
-For \((3,2)\) use the two active nodes in the reduced difference of
-\(g\). Equivalently, discard the zero summand at \(\alpha_4\) in the
-rational function field before specialization. Let \(Z'\) be the set
-of contributing nodes, and define
-\[
- U(G)\coloneq\sum_{z\in Z'}u_z\prod_{y\in Z'\setminus\{z\}}D_y(G),
- \qquad V(G)\coloneq\prod_{z\in Z'}D_z(G).
-\]
-In each case direct multiplication gives the polynomial identity
-\[
- U(G)\prod_{c\in\mathcal D_{N,j}}(G+c/10)
- -\kappa_{N,j}P_{N,j}(G)V(G)=0.
-\]
-Each equality can be checked by multiplying linear factors over
-\(\mathbb Q\). Multiplication by \(G+c\) replaces a coefficient \(v_i\)
-by \(v_{i-1}+cv_i\), with missing coefficients set to zero.
-For example, the first identity reduces to
-\[
- \Delta_{3,2}
- =\frac{43736+340490G+466125G^2+215750G^3+31875G^4}
- {15625\,(G+1/5)_4(G+7/5)_4}.
-\]
-Every coefficient, prefactor and shift in Table~2 is positive.
-Consequently all nine differences are strictly positive for \(G>0\).
-Together with positivity from row eight onward in Theorem~4.25,
-this gives the conclusion of Proposition~4.26 for every \(\gamma>-1\).
-An independent check compares the divided differences with recurrence
-entries obtained by elimination of the beta moments.
-
-\newpage
-\subsection{A single negative entry in the last row tested}
-\label{app:late-failure}
-For an integer \(H\ge1\), take a recurrence of bandwidth \((p,q)=(3,2)\)
-with three column exponents and two row weights. Set
-\[
- \boldsymbol a=(0,1/2),\qquad \boldsymbol b=(H,2H),\qquad
- \boldsymbol\alpha=(H+1/3,H+2/3,x),\qquad \sigma\coloneq6x\in\{0,-3\}.
-\]
-Write \(T\) for the recurrence matrix and \(h\) for its positive fixed
-vector at one. Then \(P_{N,j}\coloneq T_{N,j}h_j/h_N\) has the sign of
-\(T_{N,j}\). All entries within the band are positive from row \(N_*\)
-onward, where \(N_*=3H+3\) for \(x=0\) and \(N_*=3H+6\) for \(x=-1/2\).
-The extreme entry \(P_{N,N-3}\) is positive for \(N\in\{3R,3R+1\}\) with
-\(R\ge1\). For \(N=3R+2\) with \(R\ge1\) its sign equals that of
-\[
- (R+x-H-1/3)(R+x-H-2/3).
-\]
-Neither factor vanishes. The only negative product occurs for
-\(x=-1/2\) and \(R=H+1\), in position \((3H+5,3H+2)\).
-Table~3 checks the remaining entries.
-
-\head{Clearing the denominators at one stage}
-Put \(m\coloneq\max(0,N-3)\), \(w\coloneq\min(N,3)+2\),
-\(D\coloneq w(w+1)/2\). The nodes and pole parameters are
-\[
- \zeta_{3v+i-1}\coloneq1+v+\alpha_i,\quad i\in\{1,2,3\},
- \qquad
- \xi_{2v+\ell-1}\coloneq v+b_\ell,\quad \ell\in\{1,2\},\qquad v\in\Nzero.
-\]
-Start with the polynomial \(v_m=1\). Process the first \(\min(N,3)\)
-column exponents in order, followed by \(-1/2,0\).
-With \(d\) roots remaining, including the current root \(c\), the sites
-are \(J_d\coloneq\{m,\ldots,m+w-d\}\). For each \(j\in J_d\) form
-\[
- A_j\coloneq6(\zeta_j-c),\qquad B_j\coloneq6(\xi_{j+d}+c),\qquad
- S_j\coloneq A_j+B_j=6(\zeta_j+\xi_{j+d})>0.
-\]
-Starting a new array at zero, add
-\[
- v_j A_j\prod_{i\in J_d\setminus\{j\}}S_i
- \quad\text{to position }j,\qquad
- v_j B_j\prod_{i\in J_d\setminus\{j\}}S_i
- \quad\text{to position }j+1 .
-\]
-This multiplies every entry of the rational split by the same positive
-factor \(\prod_{i\in J_d} S_i\). After all \(w\) stages, the polynomial in
-column \(j\) is therefore
-\[
- f_j=P_{N,j}\prod_{d=1}^w\prod_{i\in J_d}6(\zeta_i+\xi_{i+d}).
-\]
-There are \(D\) affine factors along each cleared path, giving degree at
-most \(D\le15\) after each substitution below.
-
-\head{Regions for the expansion}
-In region \(\mathrm I\) put \(N=r\in\{0,1,2\}\), \(H=1+u\), and retain
-every active position. For \(N\ge3\) write \(N=r+6t\),
-\(r\in\{3,\ldots,8\}\), \(t\in\Nzero\), and omit column \(N-3\).
-If \(H\le2t-1\), then \(N\ge3H+6\) and the whole row lies in the
-positive tail. Region \(\mathrm A\) has \(H=1+2t+u\).
-At \(H=2t\), only \(\sigma=-3\) and \(r\in\{3,4,5\}\) can precede
-the cutoff. These form region \(\mathrm B\), with \(t=1+u\).
-In all three regions \(u\in\Nzero\). Since the site indices have fixed
-residues modulo two and three, the forms \(A_j,B_j\) are affine with
-integer coefficients in \(u,t\) in region \(\mathrm A\), and in \(u\)
-alone in regions \(\mathrm I,\mathrm B\).
-
-\head{An initial entry}
-For \(N=0\) and \(H=1+u\), the entry in column two requires two
-successive rises. The two right numerators and the unused denominator
-at site zero in the second stage give
-\[
- f_2=(9+6u)(12+6u)(26+18u).
-\]
-Its constant term is \(2808\) for either value of \(\sigma\).
-
-\newpage
-\continued{Coefficient counts and an independent check}
-
-For an affine factor \(a+bu+ct\), multiplication of a coefficient array
-\([v_{i,j}]_{i,j\in\Nzero}\) gives the array
-\[
- v'_{i,j}=a v_{i,j}+b v_{i-1,j}+c v_{i,j-1},
-\]
-with missing indices set to zero. Contributions reaching the same site
-are added coefficient by coefficient. A univariate row uses \(c=0\).
-The columns give the degree bound \(D\), the number \(s\) of
-retained polynomials, the number \(n_+\) of positive coefficients and
-the smallest constant term \(c_0\).
-\tabletitle{Exact counts by region and residue}
-\begingroup\renewcommand{\arraystretch}{1.02}
-\[
-\begin{array}{crrrrrr}
-\toprule
- \text{Region}&\sigma&r&D&s&n_+&c_0\\
+\lead{03 \quad THE EXACT SIGN TEST}{A single negative entry in the last row tested}
+For Proposition 6.2 take \(p=3\), \(q=2\), \(a=(0,1/2)\), \(b=(H,2H)\) and
+\(\alpha=(H+1/3,H+2/3,x)\), where \(H\) is a positive integer.
+The signs agree for the recurrence \(T\) and its normalization \(P\).
+\begin{grid}{lcc}
+Last exponent \(x\)& First guaranteed positive row \(N_*\) & Negative position\\\midrule
+\(0\)& \(3H+3\)& None\\
+\(-1/2\)& \(3H+6\)& \((3H+5,3H+2)\)\\
+\end{grid}
+\topic{Polynomial coefficients}
+After the extreme subdiagonal is checked separately, the proof uses
+three sets of substitutions. In region I, \(N<3\) and \(H=1+u\).
+For \(N\ge3\), write \(N=r+6t\) with \(r\in\{3,\ldots,8\}\).
+In A, \(H=1+2t+u\). In B, \(x=-1/2\), \(H=2t\), \(t=1+u\) and \(r\le5\).
+All free indices are nonnegative integers.
+\begin{grid}{lrrrr}
+Region & Polynomials & Positive terms & Negative terms & Positive constants\\\midrule
+\Terms
 \midrule
-% BEGIN REGION COUNTS
-\mathrm{I}&0&0&3&3&12&2808\\
-\mathrm{I}&0&1&6&4&27&32626944\\
-\mathrm{I}&0&2&10&5&51&4046785118208\\
-\mathrm{I}&-3&0&3&3&12&2808\\
-\mathrm{I}&-3&1&6&4&27&28548576\\
-\mathrm{I}&-3&2&10&5&51&3098319856128\\
-\mathrm{A}&0&3&15&5&678&2154608238416489349120\\
-\mathrm{A}&0&4&15&5&676&1145670362522179338240\\
-\mathrm{A}&0&5&15&5&675&13469837806155438489600\\
-\mathrm{A}&0&6&15&5&678&699989790113605877760000\\
-\mathrm{A}&0&7&15&5&676&847029312984043921342464\\
-\mathrm{A}&0&8&15&5&675&2744521268380759901601792\\
-\mathrm{A}&-3&3&15&5&678&1727476873865072934912\\
-\mathrm{A}&-3&4&15&5&676&450967227181968752640\\
-\mathrm{A}&-3&5&15&5&675&6036765801492896870400\\
-\mathrm{A}&-3&6&15&5&678&612983296212088209408000\\
-\mathrm{A}&-3&7&15&5&676&488728415812284873179136\\
-\mathrm{A}&-3&8&15&5&675&1583973788421127510425600\\
-\mathrm{B}&-3&3&15&5&80&856282356290521977126912000\\
-\mathrm{B}&-3&4&15&5&80&253945279363575464998502400\\
-\mathrm{B}&-3&5&15&5&80&826012717822900392744960000\\
-% END REGION COUNTS
-\bottomrule
-\end{array}
-\]
-\endgroup
-Regions \(\mathrm I,\mathrm A,\mathrm B\) contribute \(24,60,15\)
-polynomials and \(180,8116,240\) positive coefficients, respectively.
-In total there are \(8\,536\) positive coefficients, none negative, and
-\(99\) positive constant terms. This proves positivity on every
-indicated region, including its boundary.
+Total &99&8,536&0&99\\
+\end{grid}
+The coefficient file \file{research/jacobi/regions.csv} records each
+nonzero monomial. In region A the six residue classes contribute
+678, 676, 675, 678, 676 and 675 terms, respectively, for each value of \(x\).
 
-\head{Newton expansion}
-For a second computation, evaluate the rational row and its displayed
-positive multiplier at the integer grid \(\{0,\ldots,D\}^2\), using one
-coordinate for the univariate cases. Forward differences give
-\[
- f_j(u,t)=\sum_{a+b\le D}
- (\Delta_u^a\Delta_t^b f_j)(0,0)\binom ua\binom tb,\qquad
- \Delta_u f(u,t)\coloneq f(u+1,t)-f(u,t),
-\]
-with \(\Delta_t\) defined analogously. The degree bound makes interpolation
-exact. This basis also gives \(8\,536\) positive coefficients and none
-negative. Agreement on the grid proves equality of the two expansions.
-
-\newpage
-\subsection{Timing the two sign tests}
-For the family of bandwidth \((3,2)\), both methods decide whether every entry within the band is
-nonnegative. The direct scan examines the rows of the recurrence
-matrix \(T\) in order. The interval method samples rows of \(P\),
-then uses polynomial interpolation and binary searches to locate
-the first negative entry and the first zero, if present.
-The positive vector \(h\) ensures that the two matrices have the same signs.
-
-\head{Measurement conditions}
-Each elapsed time is the median of three calls, measured in milliseconds
-with \texttt{time.perf\_counter} on CPython 3.12.14, Darwin 27.2.0,
-arm64. The calculations used exact rational arithmetic with
-\texttt{fractions.Fraction}. Each call includes parameter validation
-and excludes file access. The polynomial checks in Table~3 lie outside
-the timed calls.
-
-\tabletitle{Ten cases with \(x=\alpha_3\) and \(H\) ranging from \(10^2\) to \(10^{60}\)}
-\begingroup\renewcommand{\arraystretch}{1.26}
-\begin{center}
-\begin{tabular}{@{}rrrrrrc@{}}
-\toprule
-\(H\)& \(x\)& \(N_*\)& Rows sampled & \multicolumn{2}{c}{Time (ms)} & Negative entry\\
-\cmidrule(lr){5-6}
-&&&& Scan & Intervals & \((N,j)\)\\
-\midrule
-\(10^{2}\) & \(0\) & \(B+3\) & 99 & 35.484 & 9.200 & None\\
-\(10^{2}\) & \(-1/2\) & \(B+6\) & 99 & 36.327 & 9.154 & \((B+5,B+2)\)\\
-\addlinespace[3pt]
-\(10^{3}\) & \(0\) & \(B+3\) & 99 & 4808.655 & 9.766 & None\\
-\(10^{3}\) & \(-1/2\) & \(B+6\) & 99 & 4893.560 & 9.891 & \((B+5,B+2)\)\\
-\addlinespace[3pt]
-\(10^{6}\) & \(0\) & \(B+3\) & 99 & --- & 12.107 & None\\
-\(10^{6}\) & \(-1/2\) & \(B+6\) & 99 & --- & 12.457 & \((B+5,B+2)\)\\
-\addlinespace[3pt]
-\(10^{18}\) & \(0\) & \(B+3\) & 99 & --- & 23.878 & None\\
-\(10^{18}\) & \(-1/2\) & \(B+6\) & 99 & --- & 24.568 & \((B+5,B+2)\)\\
-\addlinespace[3pt]
-\(10^{60}\) & \(0\) & \(B+3\) & 99 & --- & 150.949 & None\\
-\(10^{60}\) & \(-1/2\) & \(B+6\) & 99 & --- & 154.885 & \((B+5,B+2)\)\\
-\bottomrule
-\end{tabular}
-\end{center}
-\endgroup
-
-Here \(B\coloneq3H\) in each row. A dash in the scan column means
-that the scan was omitted. The last column gives the unique negative
-entry when present. Row and column indices start at zero. Neither family
-has a zero within the band.
-
-\head{Why the number of sampled rows is constant}
-The first three rows are computed directly. For subsequent rows the
-indices have period six modulo the two bandwidths. Clearing denominators
-gives degree at most 15 on each residue class, so 16 samples per class
-suffice. Thus each interval run uses \(3+6\cdot16=99\) rows. The
-subsequent binary searches evaluate the interpolated polynomials at
-additional integer arguments. Their cost and the sizes of the integers
-in the rational calculations grow with \(H\).
-
-\head{Reproducing the exact checks}
-From the root directory of the distribution, run the following command
-with Python 3.9 or later and assertions enabled.
-\begin{center}
-\texttt{python3 -B verify.py}
-\end{center}
-The exact comparisons use the entries in Tables~1--3. The timings
-in Table~4 are recorded observations and depend on the machine and
-software environment.
+\topic{Table 1 \quad Median elapsed times in milliseconds}
+The bidiagonal scan visits consecutive rows. The interval method samples
+99 rows for every input in the table and uses further polynomial evaluations
+in the binary searches. A dash indicates a scan that was not run.
+\begin{grid}{lrrrr}
+&\multicolumn{2}{c}{\(x=0\)}&\multicolumn{2}{c}{\(x=-1/2\)}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+\(H\)& Bidiagonal scan & Intervals & Bidiagonal scan & Intervals\\\midrule
+\Timings
+\end{grid}
+The original experiment used three calls per case in CPython 3.12.14
+on arm64. Parameter validation was timed and file access excluded.
+The times depend on the machine. Run \file{python3 -B research/bench.py}
+from the package root to repeat the measurement.
 \end{document}
