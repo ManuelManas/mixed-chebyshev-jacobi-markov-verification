@@ -1,6 +1,8 @@
 # Tables and worked examples
 
-[Open the four-page PDF](Tables.pdf) with the 36 orders, the boundary example, selected minors, coefficient counts and both timing tables.
+[Open the four-page PDF](Tables.pdf) for the 36 exponent orders, the boundary example,
+selected minors, coefficient counts and [Table 1](table_1.csv), which compares direct
+row evaluation with the interval algorithm.
 
 All row and column indices start at zero. T denotes the monic recurrence
 matrix. P denotes its diagonal normalization by the values h at one.
@@ -14,19 +16,32 @@ text to preserve fractions and large integers.
 | --- | --- | --- |
 | Example 3.6 | [First four rows of T](example_3_6.csv) | All 21 entries in the band are positive. |
 | Example 3.6 | [Upper initial minors at displacement two](example_3_6_minors.csv) | The first negative minor in this sequence has order 50. |
-| After Theorem 3.7 | [Parity and signs](parity.csv) | The inversion counts are 0, 1, 1. P is stochastic but T[0,1] = −16/35. |
-| Example 3.8 | [Three selected orders](example_3_8.csv) and [all 36 orders](../research/moments/permutaciones_33.csv) | Four orders give strict positivity for both T and P. Twelve more give it only for P. For the other twenty both matrices have negative entries. |
+| After Theorem 3.7 | [First two rows](parity.csv) | The inversion counts are 0, 1, 1. The first two row minima of P are 1/21 and 1/320. P is stochastic but T[0,1] = −16/35. |
+| Example 3.8 | [All 36 orders and their cutoffs](example_3_8.csv) | Four orders give strict positivity for both T and P. Twelve more give it only for P. For the other twenty both matrices have negative entries. |
 | Example 3.9 | [Transition at the boundary](example_3_9.csv) | P[3,1] = (25 − 13t)/280. |
 
-The full file of permutations records the column and row exponents, the
-individual inversion counts, the first three values of h, the two minima
-for rows 0 through 7, the first negative entry of each matrix in this
-range, and the eight row minima of P. A blank entry in either column for
-negative entries means that none occurred in the indicated rows.
+For the parity example, α = (0) and β = (1/2, 0, 1/4). The column
+`inversions` gives the number of larger predecessors of βₙ₊₁ on row n.
+The two rows shown suffice because the cutoff is 2. The parity condition
+on the three exponents uses all three counts separately.
+
+In Example 3.8 the code 123 preserves the given order and 213 exchanges
+the first two exponents. For α = (3/4, −1/2, 5/4) and β = (5/4, 3/2, 0)
+the cutoff is 5. The first five row minima of P are 3/88, 650/20349,
+28/32175, 496/42075 and 7/1980.
+
+For each pair of orders the cutoff is 4, 5 or 6 according to the position
+of −1/2 in α. The minima and first negative entries in the file refer to
+rows from zero up to, but excluding, the cutoff. A blank field indicates
+no negative entry in that range. The [independent calculation from the
+moments](../research/moments/permutaciones_33.csv) retains eight rows
+for every pair. Its minima therefore cover a longer range. The verification
+compares the two calculations entry by entry in all eight rows.
 
 In Example 3.9 the column exponents are (3/2, 0, t) and the row exponents
 are (1/2, 2/3, 0). The minimum m₃ omits the transition from three to one.
-The other five minima use every position inside the band.
+The other five minima use every position inside the band. Rows 0 through 4
+suffice for the sign test. Row 5 illustrates positivity at the cutoff.
 
 | t | P[3,1] | m₀ | m₁ | m₂ | m₃ | m₄ | m₅ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -50,6 +65,15 @@ the first negative entry in the first factor occurs in row 3, 3, 4, 6
 and 8, respectively. The article proves the assertion for arbitrarily
 long finite sequences of rows.
 
+## Section 5.3 · Lima’s binomial family
+
+The [calculation of shifted determinants](../research/binomial/README.md)
+covers the 28 pairs with 1 ≤ s ≤ r ≤ 7. The [signs and zeros](../research/binomial/signs.csv)
+and [polynomial coefficients](../research/binomial/coefficients.csv)
+show that the only zero in this range occurs for r = 3, s = 1 and N = 9.
+For r = 3 the zero prevents the prescribed Christoffel transformations.
+The binomial Markov chain still exists.
+
 ## Proposition 6.2
 
 [Counts](proposition_6_2.csv) are obtained by expanding all 99 polynomials.
@@ -68,26 +92,9 @@ at least three is treated separately in the proof.
 
 ## Table 1
 
-[Elapsed times in milliseconds](table_1.csv) compare the scan using
-bidiagonal factors of T with interpolation for P. The times are medians
-of three calls. The [archived measurements](../research/jacobi/bench.txt) also
-list the cutoffs, sample counts and positions of the first negative entries.
-A dash in the table corresponds to NA in the CSV and indicates an unmeasured
-scan. New timings depend on the machine.
-
-| H | Scan, x = 0 | Intervals, x = 0 | Scan, x = −1/2 | Intervals, x = −1/2 |
-| ---: | ---: | ---: | ---: | ---: |
-| 10² | 35.484 | 9.200 | 36.327 | 9.154 |
-| 10³ | 4808.655 | 9.766 | 4893.560 | 9.891 |
-| 10⁶ | — | 12.107 | — | 12.457 |
-| 10¹⁸ | — | 23.878 | — | 24.568 |
-| 10⁶⁰ | — | 150.949 | — | 154.885 |
-
-## Table 2
-
-The [second experiment](table_2.csv) uses the same formula to expand
-rows of P for both methods. In [all 46 cases](../research/comparison/benchmark.csv)
-both methods agree on the first negative entry and the first zero inside
+[Direct evaluation and the interval algorithm](table_1.csv) both use formula
+(14) to expand rows of P. In [all 46 cases](../research/comparison/benchmark.csv)
+the two methods agree on the first negative entry and the first zero inside
 the band or on their absence. The row counts exclude the extra polynomial
 evaluations during binary search. The times include them.
 
@@ -101,42 +108,53 @@ evaluations during binary search. The times include them.
 
 The [timing procedure](../research/comparison/README.md) alternates
 the methods over seven calls each for H ≤ 100 and five for H = 1000.
-The medians in the table are rounded to two decimal places.
+The archive contains 620 individual measurements. The table rounds the
+medians to two decimal places. At q = 2, H = 1000 and x = 0, the direct
+median divided by the interval median is about 21.7. Timings depend on
+the implementation and machine.
+
+### Separate check with bidiagonal factors
+
+The [bidiagonal scan](bidiagonal_check.csv) compares a scan of T with
+the interval method for P in a separate experiment for q = 2. Both
+matrices have the same entry signs in this family. The [recorded
+results](../research/jacobi/bench.txt) give medians of three calls in
+milliseconds, cutoffs, sample counts and first negative positions.
+NA in a timing column indicates that the scan was omitted. This check
+is independent of Table 1.
 
 ## Reproducing the tables
 
-Run [generate.py](generate.py) from the repository root with Python 3.9
-or later and the standard library. The default command checks the nine
-CSV files in this directory, the 36 permutations and all 8,536 nonzero
-coefficients. It repeats the mathematical decisions underlying Table 1
-and rebuilds Table 2 from the individual times. The second command
-checks the decisions, row counts, medians and ratios in all 46 cases.
+Run these commands from the repository root with Python 3.9 or later
+and the standard library. The first checks all nine CSV files in this
+directory, the 36 permutations and all 8,536 nonzero coefficients. It
+also rebuilds the five rows of Table 1 from the recorded measurements.
+The second checks the typeset data against the CSV files. The third
+checks the sign decisions, row counts, medians and ratios in all 46 cases.
 
 ~~~sh
 python3 -B tables/generate.py
-python3 -B research/comparison/compare.py
+python3 -B tables/pdf_data.py
+python3 -B -S research/comparison/compare.py
 ~~~
 
-To regenerate the nine CSV files from the exact formulas and the archived
-measurements, use the following command.
+To regenerate the nine CSV files and rebuild the PDF, run the following
+commands with TeX Live and latexmk installed.
 
 ~~~sh
 python3 -B tables/generate.py --write
+python3 -B tables/pdf_data.py --write
+(cd tables && latexmk -pdf Tables.tex)
 ~~~
 
-To repeat the experiments on this machine, run the two commands below.
+To repeat the direct and interval measurements on this machine, run
 
 ~~~sh
-python3 -B research/bench.py
 python3 -B -S research/comparison/compare.py --time > fresh.csv
 ~~~
 
-## Typeset tables
-
-The PDF is included in the download. To rebuild it after regenerating the CSV files, use Python and a TeX Live installation with latexmk, starting in the repository root.
+To repeat the separate check with bidiagonal factors, run
 
 ~~~sh
-python3 -B tables/pdf_data.py --write
-cd tables
-latexmk -pdf Tables.tex
+python3 -B research/bench.py
 ~~~

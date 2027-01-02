@@ -48,8 +48,8 @@ assert other.inversions == (0, 1, 1)
 assert other.p_strict and not other.t_nonnegative
 ~~~
 
-The row function returns the first active column and all active entries
-of P as exact fractions. It evaluates a single row without forming earlier
+The row function returns the first column in the band and all entries
+of P inside that band as exact fractions. It evaluates a row without forming earlier
 rows. In the decision result, first_negative_p is the first negative
 position of P in row order, breaking ties by column. The zero positions
 coincide for P and T, so first_zero applies to both. None indicates that
@@ -57,21 +57,59 @@ the sign does not occur inside the band.
 
 Each inversion count is the number of earlier beta values greater than
 the current one. Nonnegativity of T requires each count to be even. In
-the second example their
-sum is even, but two individual counts are odd. Although P is stochastic,
+the second example their sum is even, but two individual counts are odd.
+Although P is stochastic,
 T[0,1] = −16/35. The flags t_nonnegative and t_strict include the necessary
 individual parity checks. A positive Doob transform of T is available
 precisely when t_nonnegative is true.
 
+## Ordering the roots and computing the cutoff
+
+The column nodes, pole sequence and inversion counts use the input order.
+The row identity is independent of the order of its linear factors.
+Consequently, the program sorts only the roots of those factors. It takes
+the first min(n,p) values of alpha together with all the values of −beta
+and processes them together in nondecreasing order. Ties are allowed
+between the two lists of roots.
+
+Use one-based indices i, j and d in the following formulas. Let gamma
+contain beta and −alpha together in nondecreasing order, retaining
+multiplicities. Write M for the largest column exponent. Compute
+
+    C_alpha = max({0} ∪ {p floor(M − alpha_i) + i : M − alpha_i ≥ 1}),
+    m_gamma = max({q floor(gamma_d − beta_j) + j − d : beta_j ≤ gamma_d}),
+    cutoff = max(p, C_alpha, p + m_gamma).
+
+Indeed, xi[qv+j−1] = v + beta_j. For each d and j the largest v with
+xi[qv+j−1] ≤ gamma_d is floor(gamma_d − beta_j), provided this is
+nonnegative. This evaluates the cutoff without scanning long intervals.
+For all rows from this cutoff onward, both multipliers are positive at
+every step. Among cutoffs at least p, this is the smallest one that can
+guarantee that property through a choice of root order. Positivity of
+the entries of the final row can start earlier.
+
+In the notation of Theorem 3.7, M′_alpha = max(0, C_alpha − p) and M′_beta = m_gamma.
+
+For comparison, let A and B be the integer parts of the spans of alpha
+and beta. Let m_beta be defined like m_gamma using sorted beta alone.
+Processing alpha first and then −beta in increasing order gives the
+intermediate bound below. A bound based only on the two spans is last.
+
+    cutoff ≤ p + max(p A, m_beta) ≤ p + max(p A, q (B+1) − 1).
+
+For increasing beta, the intermediate bound is also at most the general
+Jacobi bound max(p(A+1), p+qB−1). In Example 3.8 these three Piñeiro
+cutoffs are 5, 7 and 8 for the original order of the lists. Rows 0 to 4
+decide positivity. The tests also check the minima for rows 5 to 7.
+In the parity example the cutoff is 2 and in Example 3.9 it is 5.
+In both cases the independent tests check one additional row.
+
 ## Sample size and exact arithmetic
 
-Let A and B be the integer parts of the spans of alpha and beta. The field
-cutoff equals p + max(p A, q (B+1) − 1). The proof in the paper guarantees
-strict positivity of P in the band from this row onward. The test evaluates
-rows 0 through p−1 and samples each remaining progression of step lcm(p,q).
-For w = p+q, the number of sampled rows is bounded by
+The test evaluates rows 0 through p−1 and samples each remaining
+progression of step lcm(p,q). For w = p+q, the number of sampled rows equals
 
-    p + lcm(p,q) (1 + w(w+1)/2).
+    min(cutoff, p + lcm(p,q) (1 + w(w+1)/2)).
 
 Multiplying all nodes and roots by a common denominator allows integer
 arithmetic. Each branching stage uses the product of its site denominators,
@@ -88,9 +126,20 @@ in the input length.
 [The test script](check_pineiro.py) compares normalized rows and decisions
 with elimination on the Cauchy moment matrix. It obtains the monic forms
 by row operations, evaluates them at one by summing coefficients and
-expands x B_n in these forms to recover T. It also checks all 36 orders
-of a pair of three-element lists, both sides of the zero at t = 25/13,
-two rectangular bands and grids with repeated and endpoint roots.
+expands x B_n in these forms to recover T. It compares all three orders
+of the roots with that calculation in 91 systems. For Example 3.8, the
+36 orders of the two exponent lists give 12 decisions each from four,
+five and six rows. The place of −1/2 in alpha determines this number.
+
+For 3,370 systems the tests enumerate the nodes directly to compare the
+three cutoffs and check every multiplier from the joint cutoff to the
+bound based on spans. The grid uses q from 1 to 4 and all orders of
+beta_j = level_j + (j−1)/(q+1) with levels 0, 1 or 2 and minimum level 0.
+The two lists of column exponents are (−1/2) and (−3/4,−1/2,1/3).
+In three examples every root permutation at the last obstructed row
+has at least one nonpositive multiplier. Further checks cover both
+sides of the zero at t = 25/13, two rectangular bands and grids with
+repeated and endpoint roots.
 
 A separate test places a zero far beyond the interpolation samples. For
 k = 0, 50, 10^18 and 10^40, take beta = (1/2, 2/3, 0), alpha = (k+3/2, 0, t)

@@ -1,4 +1,4 @@
-"""Compare archived timings with the printed table and recompute every witness."""
+"""Check the archived auxiliary bidiagonal run and recompute every witness."""
 from pathlib import Path
 from fractions import Fraction as Q
 import csv

@@ -50,6 +50,8 @@ def main():
         integrity()
     text = run(RESEARCH / "jacobi/run.py", True, *(["--verbose"] if opts.verbose else []))
     assert text.count("PASS ") == 16
+    log = run(RESEARCH / "binomial/shifted_binomial.py", True)
+    assert "All 28 polynomial certificates and 420 shifted determinants verified." in log
     run(RESEARCH / "comparison/compare.py", True)
     log = run(RESEARCH / "perturbation/check_shifts.py", opts.verbose)
     assert log.count("epsilon =") == 6
@@ -79,7 +81,7 @@ def main():
         assert len(actual) == 37
     run(ROOT / "tables/generate.py", True)
     run(ROOT / "tables/pdf_data.py", True)
-    print("All checks passed, including Tables 1 and 2. No timing run was required.")
+    print("All checks passed, including Table 1 and the shifted binomial determinants. No timing run was required.")
 
 
 if __name__ == "__main__":

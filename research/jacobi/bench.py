@@ -1,4 +1,4 @@
-"""Median wall-clock time, three calls per case, Python 3.9 or later.
+"""Auxiliary bidiagonal scan. Median wall-clock time, three calls per case, Python 3.9 or later.
 
 Place local_rows.py and the reference finite_band.py in this directory.
 Each call includes parameter validation. The reference method checks T

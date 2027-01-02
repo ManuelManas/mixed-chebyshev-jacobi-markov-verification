@@ -70,6 +70,27 @@ def _integer_data(alpha, beta):
             tuple(int(scale * v) for v in b), scale)
 
 
+def _cutoff(a, b, scale):
+    """Least cutoff >= p ensuring positive multipliers in every later row.
+
+    With one-based j and d, the last index k in the j-th residue class
+    with xi[k] <= gamma_(d) is q*floor(gamma_(d) - beta_j) + j - 1.
+    A residue class contributes only if beta_j <= gamma_(d).
+    For the column roots, the last index k with zeta[k] <= max(alpha)
+    contributes p+k+1, or zero when no such index exists.
+    """
+    p, q = len(a), len(b)
+    largest = max(a)
+    c_alpha = max((p * ((largest - x) // scale) + i
+                   for i, x in enumerate(a, 1) if largest - x >= scale),
+                  default=0)
+    gamma = sorted(b + tuple(-x for x in a))
+    m_gamma = max((q * ((root - x) // scale) + j - d
+                   for d, root in enumerate(gamma, 1)
+                   for j, x in enumerate(b, 1) if x <= root), default=0)
+    return max(p, c_alpha, p + m_gamma)
+
+
 def _coefficients(a, b, scale, n):
     """Integer numerators and their positive common denominator, unreduced.
 
@@ -79,7 +100,9 @@ def _coefficients(a, b, scale, n):
     """
     p, q = len(a), len(b)
     m = max(0, n - p)
-    roots = a[:min(p, n)] + tuple(-v for v in reversed(b))
+    # Only the polynomial factors are reordered. The pole sequence xi
+    # and the inversion counts use the original order of b.
+    roots = sorted(a[:min(p, n)] + tuple(-v for v in b))
     nums, denominator = [1], 1
     for step, root in enumerate(roots):
         d = len(roots) - step
@@ -100,7 +123,7 @@ def _coefficients(a, b, scale, n):
 
 
 def row(alpha, beta, n):
-    """First active column and exact entries of P in row n without earlier rows."""
+    """First column in the band and exact entries of row n of P."""
     if type(n) is not int or n < 0:
         raise ValueError("A row number must be a nonnegative integer")
     a, b, scale = _integer_data(alpha, beta)
@@ -181,9 +204,7 @@ def decide(alpha, beta):
     a, b, scale = _integer_data(alpha, beta)
     p, q = len(a), len(b)
     inversions = tuple(sum(y > x for y in b[:j]) for j, x in enumerate(b))
-    span_a = (max(a) - min(a)) // scale
-    span_b = (max(b) - min(b)) // scale
-    cutoff = p + max(p * span_a, q * (span_b + 1) - 1)
+    cutoff = _cutoff(a, b, scale)
     period = lcm(p, q)
     degree = (p + q) * (p + q + 1) // 2
     witnesses = {}
@@ -195,11 +216,11 @@ def decide(alpha, beta):
                 witnesses[sign] = pos
 
     # Shortened rows at the boundary have different polynomial degrees.
-    for n in range(p):
+    count = p
+    for n in range(count):
         nums, _ = _coefficients(a, b, scale, n)
         for j, v in enumerate(nums):
             record(_sign(v), n, j)
-    count = p
     for base in range(p, min(cutoff, p + period)):
         length = 1 + (cutoff - 1 - base) // period
         size = min(length, degree + 1)

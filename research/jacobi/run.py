@@ -1,6 +1,6 @@
 """Run the Jacobi checks from any directory, using only Python 3.9+.
 
-Use --verbose for the individual outputs and --time for a new timing run.
+Use --verbose for the individual outputs and --time for a new auxiliary bidiagonal run.
 The default verifies archived measurements and recomputes their mathematical
 results. It does not update the files or compare elapsed times across systems.
 """
@@ -38,7 +38,7 @@ def main():
         raise SystemExit("Use Python 3.9 or later with assertions enabled.")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verbose", action="store_true", help="show outputs of the individual checks")
-    parser.add_argument("--time", action="store_true", help="repeat the timing experiment after the checks")
+    parser.add_argument("--time", action="store_true", help="repeat the auxiliary bidiagonal experiment after the checks")
     args = parser.parse_args()
     failures = []
     print(f"Running {len(CHECKS)} checks of Jacobi systems.", flush=True)
@@ -59,7 +59,7 @@ def main():
         raise SystemExit("Failed checks: " + ", ".join(failures))
     print(f"All {len(CHECKS)} Jacobi checks passed.", flush=True)
     if args.time:
-        print("Repeating the timing experiment. The archived table remains unchanged.", flush=True)
+        print("Repeating the auxiliary bidiagonal experiment. The archived table remains unchanged.", flush=True)
         print(run("bench"), end="", flush=True)
 
 

@@ -53,11 +53,15 @@ def matrices(alpha, beta):
     from orden_beta import comprobar
     import pineiro
 
+    # Independent elimination uses a longer bound based on the exponent spans.
+    # Check every one of its rows, including the additional positive rows of P.
     cutoff, h, T, P, (_, nonnegative_P, nonnegative_T) = comprobar(alpha, beta)
     report = pineiro.decide(alpha, beta)
-    assert (report.cutoff, report.p_stochastic, report.t_nonnegative) == (
-        cutoff, nonnegative_P, nonnegative_T)
-    assert report.p_strict == (min(map(min, P[:cutoff])) > 0)
+    assert report.cutoff <= cutoff and len(P) >= cutoff
+    assert (report.p_stochastic, report.t_nonnegative) == (nonnegative_P, nonnegative_T)
+    assert all(min(row) > 0 for row in P[report.cutoff:cutoff])
+    assert nonnegative_P == (min(map(min, P[:report.cutoff])) >= 0)
+    assert report.p_strict == (min(map(min, P[:report.cutoff])) > 0)
     assert report.t_strict == (min(map(min, T[:cutoff])) > 0)
     for n in range(cutoff):
         first, values = pineiro.row(alpha, beta, n)
@@ -67,13 +71,13 @@ def matrices(alpha, beta):
 
 def pineiro_examples(research):
     report, h, T, P = matrices(rationals("0"), rationals("1/2 0 1/4"))
-    assert report.inversions == (0, 1, 1) and report.cutoff == 3
+    assert report.inversions == (0, 1, 1) and report.cutoff == 2 and len(P) == 3
     assert tuple(map(min, P)) == rationals("1/21 1/320 4/1547")
     assert h[1] == Q(-1, 2) and T[0][1] == Q(-16, 35)
     yield "parity", ["row", "inversions", "h", "min_P", "min_T", "first_col",
                      "P_in_column_order", "T_in_column_order"], [
         (i, report.inversions[i], h[i], min(P[i]), min(T[i]), max(i-1, 0),
-         field(P[i]), field(T[i])) for i in range(3)]
+         field(P[i]), field(T[i])) for i in range(report.cutoff)]
 
     def first_negative(rows):
         for i, row in enumerate(rows):
@@ -86,41 +90,48 @@ def pineiro_examples(research):
         return x[1], x[0], x[2]
 
     alpha, beta = rationals("3/4 -1/2 5/4"), rationals("5/4 3/2 0")
-    totals, all_orders, selected = Counter(), [], []
+    def code(original, ordered):
+        return "".join(str(original.index(x)+1) for x in ordered)
+
+    def summary(columns, rows, report, h, T, P):
+        minima = tuple(map(min, P))
+        return [field(columns), field(rows), field(report.inversions), field(h[:3]),
+                str(min(minima)), str(min(map(min, T))), first_negative(P),
+                first_negative(T), field(minima)]
+
+    totals, checks, orders = Counter(), [], []
     for columns in permutations(alpha):
         for rows in permutations(beta):
             report, h, T, P = matrices(columns, rows)
-            assert report.cutoff == 8 and all(v for row in T for v in row)
+            assert report.cutoff == 4 + columns.index(Q(-1, 2))
+            assert len(P) == 8 and all(v for row in T for v in row)
             totals[report.p_strict, report.t_strict] += 1
-            minima = tuple(map(min, P))
-            record = [field(columns), field(rows), field(report.inversions), field(h[:3]),
-                      str(min(minima)), str(min(map(min, T))), first_negative(P),
-                      first_negative(T), field(minima)]
-            all_orders.append(record)
+            checks.append(summary(columns, rows, report, h, T, P))
+            N = report.cutoff
+            assert min(map(min, P[N:])) > 0
+            assert report.t_strict == (min(map(min, T[:N])) > 0)
+            orders.append([code(alpha, columns), code(beta, rows), N] +
+                          summary(columns, rows, report, h, T[:N], P[:N]))
             if (columns, rows) == (alpha, beta):
-                label = "original"
-                assert minima == rationals("3/88 650/20349 28/32175 496/42075 "
-                                           "7/1980 1144/1092063 19448/1047375 99/152950")
+                assert N == 5 and report.inversions == (0, 0, 2)
+                assert tuple(map(min, P[:N])) == rationals(
+                    "3/88 650/20349 28/32175 496/42075 7/1980")
             elif (columns, rows) == (swap(alpha), beta):
-                label = "swap first two columns"
-                assert T[2][0] == Q(-5, 66)
+                assert N == 4 and T[2][0] == Q(-5, 66)
             elif (columns, rows) == (alpha, swap(beta)):
-                label = "swap first two rows"
-                assert h[1] == Q(-1, 12) and T[0][1] == Q(-28, 17)
-            else:
-                continue
-            selected.append([label] + record)
+                assert N == 5 and h[1] == Q(-1, 12) and T[0][1] == Q(-28, 17)
     with (research/"moments/permutaciones_33.csv").open(newline="", encoding="utf-8") as f:
-        assert list(csv.reader(f))[1:] == all_orders
+        assert list(csv.reader(f))[1:] == checks
     assert totals == {(True, True): 4, (True, False): 12, (False, False): 20}
-    yield "example_3_8", ["order", "alpha", "beta", "inversions", "h_0_to_2", "min_P",
-                          "min_T", "first_negative_P", "first_negative_T",
-                          "min_P_by_row_0_to_7"], selected
+    yield "example_3_8", ["alpha_order", "beta_order", "cutoff", "alpha", "beta",
+                          "inversions", "h_0_to_2", "min_P", "min_T", "first_negative_P",
+                          "first_negative_T", "min_P_by_row_before_cutoff"], orders
 
     results = []
     for t in rationals("19/10 25/13 39/20"):
         report, h, T, P = matrices((Q(3, 2), Q(0), t), rationals("1/2 2/3 0"))
-        assert report.inversions == (0, 0, 2) and report.cutoff == 6 and min(h) > 0
+        assert report.inversions == (0, 0, 2) and report.cutoff == 5
+        assert len(P) == 6 and min(h) > 0
         assert P[3][0] == Q(9, 350)*(Q(5, 2)-t)
         assert P[3][1] == (25-13*t)/280
         assert Q(5, 4)*(t-1) == Q(700, 9)*P[3][0]-70*P[3][1]
@@ -224,12 +235,12 @@ def late_entry(research):
         "10^2 35.484 9.200 36.327 9.154", "10^3 4808.655 9.766 4893.560 9.891",
         "10^6 NA 12.107 NA 12.457", "10^18 NA 23.878 NA 24.568",
         "10^60 NA 150.949 NA 154.885")]
-    yield "table_1", ["H", "scan_x0_ms", "intervals_x0_ms",
+    yield "bidiagonal_check", ["H", "scan_x0_ms", "intervals_x0_ms",
                       "scan_x_minus_half_ms", "intervals_x_minus_half_ms"], timing
 
 
 def direct_comparison(research):
-    """Rebuild the five rows of Table 2 from the individual elapsed times."""
+    """Rebuild the five rows of Table 1 from the individual elapsed times."""
     with (research/"comparison/benchmark.csv").open(newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     records = {(int(v["q"]), int(v["H"]), Q(v["alpha_3"])): v for v in rows}
@@ -246,7 +257,7 @@ def direct_comparison(research):
         output.append([q, H, x, v["direct_rows"], v["interval_rows"],
                        f"{median(direct):.2f}", f"{median(intervals):.2f}"])
     assert output == expected
-    yield "table_2", ["q", "H", "x", "direct_rows", "interval_rows",
+    yield "table_1", ["q", "H", "x", "direct_rows", "interval_rows",
                       "direct_ms", "interval_ms"], output
 
 

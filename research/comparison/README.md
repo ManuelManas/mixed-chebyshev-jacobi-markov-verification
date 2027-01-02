@@ -32,5 +32,5 @@ alternated between repetitions, starting with the direct method. The clock
 covered only the call. Each method ran seven times for `H <= 100` and five
 times for `H = 1000`. In `timings_ms` the first list contains the direct
 times and the second the interval times. The next-to-last column gives the
-ratio of the two unrounded medians (direct divided by interval). The earlier
-comparison using bidiagonal factors was timed separately.
+ratio of the two unrounded medians (direct divided by interval). Table 1 reports five of these cases.
+The auxiliary comparison using bidiagonal factors was timed separately.

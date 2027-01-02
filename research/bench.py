@@ -1,4 +1,4 @@
-"""Reproduce the timing experiment of Table 1 with the Jacobi programs."""
+"""Run the auxiliary bidiagonal scan. For Table 1 use comparison/compare.py --time."""
 from pathlib import Path
 import runpy
 import sys

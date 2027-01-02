@@ -1,12 +1,17 @@
 Domain: 9 rejected parameter pairs and 3 rejected row indices.
 Parity: P positive in the band, T[0,1] = -16/35, inversions (0,1,1).
+Example 3.8: 5 samples, 7 with sorted beta roots last, 8 by spans. Rows 0 to 7 checked.
 Boundary: t = 19/10, 25/13 and 39/20 and both offsets of 2^-120 verified.
 Cauchy elimination: 91 systems, 1038 rows, 6471 entries.
+Three root orders agree with elimination on every tested row.
 36 orders: 4 both positive, 12 only P positive, 20 both with negatives.
+Sample counts over these orders: 12 each at 4, 5 and 6 rows.
+Joint order: 3370 systems, 180 with increasing beta, 3276 strict improvements over sorting beta roots last.
+All 792 distinct root orders fail to make every multiplier positive one row before the cutoff in three examples.
 Signs: 729 short grids, 150 polynomial grids and roots at 10^80 and 2*10^80.
-Rectangular bands: 6 residue classes, 380 rows beyond interpolation samples.
-Stress: k = 0 cutoff = 6 samples = 6 first zero = (3, 1)
-Stress: k = 50 cutoff = 309 samples = 69 first zero = (153, 151)
-Stress: k = 1000000000000000000 cutoff = 6000000000000000009 samples = 69 first zero = (3000000000000000003, 3000000000000000001)
-Stress: k = 10000000000000000000000000000000000000000 cutoff = 60000000000000000000000000000000000000009 samples = 69 first zero = (30000000000000000000000000000000000000003, 30000000000000000000000000000000000000001)
+Rectangular bands: 6 residue classes, 376 rows beyond interpolation samples.
+Stress: k = 0 cutoff = 5 samples = 5 first zero = (3, 1)
+Stress: k = 50 cutoff = 308 samples = 69 first zero = (153, 151)
+Stress: k = 1000000000000000000 cutoff = 6000000000000000008 samples = 69 first zero = (3000000000000000003, 3000000000000000001)
+Stress: k = 10000000000000000000000000000000000000000 cutoff = 60000000000000000000000000000000000000008 samples = 69 first zero = (30000000000000000000000000000000000000003, 30000000000000000000000000000000000000001)
 All checks passed.

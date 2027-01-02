@@ -91,6 +91,7 @@ def comprobar(alpha, beta):
     zeta, xi = nodos(alpha, beta)
     a = floor(max(alpha) - min(alpha))
     b = floor(max(beta) - min(beta))
+    # La cota por amplitudes permite comprobar filas adicionales.
     umbral = p + max(p * a, q * (b + 1) - 1)
     # Se incluyen dos ciclos completos y una fila más a partir del umbral.
     num_filas = umbral + 2 * q + 1

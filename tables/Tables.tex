@@ -1,7 +1,7 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=24mm,top=26mm,bottom=25mm,headheight=15pt,headsep=11mm,footskip=14mm]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{amsmath,booktabs,xcolor,newtxtext,newtxmath,helvet,fancyhdr,microtype}
+\usepackage{amsmath,mathtools,booktabs,xcolor,newtxtext,newtxmath,helvet,fancyhdr,microtype}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={Jacobi multiple orthogonal polynomials of mixed type | Tables and computations},pdfauthor={Manuel Ma\~nas}}
 \definecolor{ink}{HTML}{182B40}
@@ -19,41 +19,44 @@
 \setlength{\emergencystretch}{14pt}
 \newcommand{\lead}[2]{{\sffamily\small\bfseries\color{greenink}#1\par}\vspace{2pt}{\sffamily\LARGE\bfseries #2\par}\vspace{4pt}}
 \newcommand{\topic}[1]{\par\addvspace{14pt}{\sffamily\bfseries\large\color{greenink}#1\par}\nopagebreak}
-\newenvironment{grid}[1]{\par\smallskip\begingroup\centering\renewcommand{\arraystretch}{1.35}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule}{\bottomrule\end{tabular*}\par\endgroup}
+\newenvironment{grid}[2][1.4]{\par\smallskip\begingroup\centering\renewcommand{\arraystretch}{#1}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#2@{}}\toprule}{\bottomrule\end{tabular*}\par\endgroup\smallskip}
 \newcommand{\file}[1]{{\small\ttfamily\color{muted}\detokenize{#1}}}
 \input{table_data}
 \begin{document}
 \lead{01 \quad ENTRYWISE POSITIVITY}{How the order of the exponents changes the signs}
-For the Pi\~neiro weights \(x^{\alpha_i+\beta_j}\), \(T\) denotes the monic recurrence
-and \(P=H^{-1}TH\) its normalization, where \(H=\operatorname{diag}[h_n]_{n\ge0}\)
-and \(h_n=B_n(1)\). Indices start at zero. Minima refer to entries inside the band.
+For the Pi\~neiro weights \(x^{\alpha_i+\beta_j}\), let \(T\) denote the monic recurrence matrix and
+\(P\coloneq H^{-1}TH\) its normalization, with \(H\coloneq\operatorname{diag}[h_n]_{n\ge0}\) and
+\(h_n\coloneq B_n(1)\). Indices start at zero. By Theorem 3.7, every entry in the band
+of \(P\) is positive from row \(N^\dagger\) onward. All minima refer to the band.
 
 \topic{A stochastic normalization with a change of sign}
-Take \(\alpha=(0)\), \(\beta=(1/2,0,1/4)\). Theorem 3.7 counts the larger predecessors
-of each row exponent separately. The total is even, yet \(h_1<0\) and
-\(T_{0,1}=-16/35\). Every entry of \(P\) in its band is positive.
-\begin{grid}{lcccc}
+Take \(\alpha=(0)\), \(\beta=(1/2,0,1/4)\). Here \(N^\dagger=2\), so two rows suffice for \(P\).
+The counts \(I_j\) of larger predecessors of \(\beta_j\) are \(0,1,1\). Their sum is even,
+yet \(h_1<0\) and \(T_{0,1}=-16/35\).
+\begin{grid}[1.65]{lcccc}
 Row \(n\)& \(I_{n+1}\) & \(h_n\) & Minimum of \(P\) & Minimum of \(T\)\\\midrule
 \ParityRows
 \end{grid}
 
 \topic{Example 3.8 \quad All 36 orders of the same two lists}
 The original lists are \(\alpha=(3/4,-1/2,5/4)\) and \(\beta=(5/4,3/2,0)\).
-The code \(213\) interchanges the first two exponents in the indicated list.
-Each row specifies a column order \(\alpha\) and each column a row order \(\beta\).
+For this order \(N^\dagger=5\). The first five row minima of \(P\) are
+\(\OrderMinima\).
+Rows encode \(\alpha\) and columns encode \(\beta\).
+The code \(213\) interchanges the first two exponents.
 \begin{grid}{lcccccc}
 \(\alpha\backslash\beta\)&123&132&213&231&312&321\\\midrule
 \Orders
 \end{grid}
 {\small\textcolor{greenink}{\textbf{B}} \ Both bands are strictly positive in four cases.
 \textcolor{blue}{\textbf{P}} \ Only the band of \(P\) is strictly positive in twelve cases.
-A dash indicates a negative entry in each matrix, for the remaining twenty cases.}
+A dash marks each of the twenty cases with a negative entry in both matrices.}
 
 \topic{Example 3.9 \quad A transition vanishes}
 Take \(\alpha=(3/2,0,t)\), \(\beta=(1/2,2/3,0)\).
-Here \(P_{3,1}=(25-13t)/280\). The minimum \(m_n\) in row \(n\) excludes this
-entry when \(n=3\). All rows from index six onward have strictly positive entries in the band.
-\begin{grid}{lccccccc}
+Then \(P_{3,1}=(25-13t)/280\). The minimum \(m_n\) in row \(n\) excludes this entry for \(n=3\).
+Since \(N^\dagger=5\), rows \(0\) through \(4\) suffice. Row \(5\) illustrates the bound.
+\begin{grid}[1.75]{lccccccc}
 \(t\)& \(P_{3,1}\)& \(m_0\)& \(m_1\)& \(m_2\)& \(m_3\)& \(m_4\)& \(m_5\)\\\midrule
 \Boundary
 \end{grid}
@@ -61,11 +64,9 @@ At \(t=25/13\) the transition from three to one is the only one lost.
 The chain remains irreducible.
 
 \newpage
-\lead{02 \quad MINORS AND FACTORS}{Three distinctions between positivity conditions}
-A positive transition probability tests one entry. Banded total positivity
-requires every minor allowed by the band to be positive.
-A full positive bidiagonal factorization requires positive entries along
-both diagonals of each factor.
+\lead{02 \quad MINORS AND FACTORS}{Positive entries, positive minors and positive factors}
+Banded total positivity requires every minor allowed by the band to be positive.
+In a full positive bidiagonal factorization, both diagonals of each factor have positive entries.
 
 \topic{Example 3.6 \quad Positive entries and a negative minor}
 Take \(\alpha=(-1/6,1/6)\), \(a=(0,31/20,8/5)\), \(b=(1/2,2,3)\).
@@ -103,8 +104,14 @@ have the following values.
 \(\valCornerOne\)&\(\valCornerTwo\)&\(\valCornerThree\)&\(\valCornerFour\)\\
 \end{grid}
 The minor on rows \(1,2,3\) and columns \(0,1,2\) of \(C\) is
-\(\valNegativeMinor\). The corresponding minor of \(K\) is \(\valRelatedMinor\).
+\(\valNegativeMinor\). The minor on rows \(0,1,2\) and columns \(1,2,3\) of \(K\) is \(\valRelatedMinor\).
 The prescribed factor \(U_2\) has \((U_2)_{3,3}=\valLater\).
+
+\topic{Section 5.3 \quad A zero shifted determinant}
+For \(r=3\) in Lima's binomial family,
+\(D_N^{(1)}=D_N^{(0)}3^Nh_N(9-N)(N+2)/18\).
+The zero at \(N=9\) prevents the prescribed Christoffel transformations.
+The binomial Markov chain still exists.
 
 \newpage
 \lead{03 \quad THE EXACT SIGN TEST}{A single negative entry in the last row tested}
@@ -156,44 +163,46 @@ Constant& Coefficient of \(u\)& Coefficient of \(u^2\)& Coefficient of \(u^3\)\\
 
 \newpage
 \lead{04 \quad COMPUTATION}{How many rows does the sign test need?}
-For the family on the preceding page, the interval algorithm samples
-at most \(3+6\cdot16=99\) rows. After the first three rows it takes at most
-16 samples in each of six residue classes. The degree bound is 15.
-The times include further evaluations of the interpolating polynomials.
+Direct evaluation and the interval algorithm use formula (14) with exact rational
+arithmetic. In all \(46\) cases they agree on the first negative entry and the first zero
+within the band of \(P\), or on their absence.
 
-\topic{Table 1 \quad Using the bidiagonal factors}
-The bidiagonal scan computes consecutive rows of \(T\).
-The interval method uses \(P\) and samples 99 rows in each case below.
-The two matrices have the same signs. Times are medians of three calls
-in milliseconds. A dash marks a scan that was not run.
-\begin{grid}{lrrrr}
-&\multicolumn{2}{c}{\(x=0\)}&\multicolumn{2}{c}{\(x=-1/2\)}\\
-\cmidrule(lr){2-3}\cmidrule(l){4-5}
-\(H\)& Bidiagonal scan & Intervals & Bidiagonal scan & Intervals\\\midrule
-\Timings
-\end{grid}
-\topic{Table 2 \quad Using the same formula for both methods}
-Both methods expand rows of \(P\) with the same rational arithmetic.
-The direct method expands every row before \(N_*\). Each method locates
-the first negative entry and the first zero inside the band or certifies
-their absence. The two methods agreed in all 46 cases tested.
-
-Take \(p=3\), \(\alpha=(H+1/3,H+2/3,x)\), \(a_j=(j-1)/q\) and \(b_j=jH\).
-The tests cover \(q\in\{1,2,3\}\). Proposition 6.2 concerns \(q=2\).
+\topic{Table 1 \quad Direct evaluation and the interval algorithm}
+Take \(p=3\), \(\alpha=(H+1/3,H+2/3,x)\), \(a_j=(j-1)/q\) and \(b_j=jH\),
+with \(j\in\{1,\ldots,q\}\). Direct evaluation computes all rows before \(N_*\).
+The interval algorithm samples rows and locates sign changes by evaluating
+polynomials. These evaluations count towards the running time.
 \begin{grid}{lrrrrrr}
 &&&\multicolumn{2}{c}{Rows evaluated}&\multicolumn{2}{c}{Median time (ms)}\\
 \cmidrule(lr){4-5}\cmidrule(l){6-7}
 \(q\)& \(H\)& \(x\)& Direct & Intervals & Direct & Intervals\\\midrule
 \DirectTimes
 \end{grid}
-At \(H=20\) the methods evaluate the same rows and direct expansion is
-faster. At \(q=2\), \(H=1000\) and \(x=0\), interpolation reduces the
-number of rows from \(3{,}003\) to \(99\).
+At \(q=2\), \(H=20\) and \(x=0\), the two methods compute the same \(63\) rows and
+direct evaluation is faster. At \(H=1000\) with the same \(q\) and \(x\), the interval
+algorithm certifies positivity from \(99\) of the \(3{,}003\) rows. The ratio of the
+median times is about \(\TimeRatio\).
+
+\topic{Why the number of sampled rows is bounded}
+After the first three rows, the interval algorithm groups rows by their residues
+modulo \(\ell\coloneq\operatorname{lcm}(3,q)\). The interpolating polynomials have degree
+at most \(D\coloneq(3+q)(4+q)/2\). At most \(D+1\) samples per residue class suffice
+by Theorem 6.1, so at most \(3+\ell(D+1)\) rows are needed for any \(H\).
+
+\begin{grid}{lrrrrr}
+\(q\)& \(\ell\)& \(D\)& Row bound & Cases & Timed calls\\\midrule
+\SampleBounds
+\end{grid}
+The tests use \(x\in\{0,-1/2\}\) for each pair \((q,H)\). Proposition 6.2 applies
+to \(q=2\). The other values of \(q\) extend the timing comparison.
 
 \topic{Timing conditions}
-The experiments ran separately in CPython 3.12.14 on arm64. Each call
-included parameter validation and excluded file access. In Table 2
-the methods alternated over seven calls each for \(H\le100\) and five
-for \(H=1000\). The file \file{research/comparison/benchmark.csv} contains
-all 620 individual times. Elapsed times depend on the machine.
+The recorded measurements used CPython 3.12.14 on arm64. Each method ran
+once before timing. The order of the methods alternated over seven repetitions
+for \(H\le100\) and five for \(H=1000\). Each call included parameter validation and
+excluded file access. Timings depend on the machine.
+
+The \(620\) individual times are in \file{research/comparison/benchmark.csv}.
+For the five cases in Table 1, \file{tables/table_1.csv} reports the medians
+rounded to two decimal places.
 \end{document}

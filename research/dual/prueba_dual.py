@@ -10,7 +10,7 @@ def paridades(b):
 def sucesion(a,N,uno=0):
     return [a[i%len(a)]+i//len(a)+uno for i in range(N)]
 def local(a,b,z,x,n):
-    # La identidad se desarrolla en orden inverso del empleado en el artículo.
+    # Primero los −β en el orden de entrada y luego los α en orden inverso, como comprobación independiente.
     r=list(-t for t in b)+list(reversed(a[:n]))
     mi=max(0,n-len(a))
     row=[Q(1)]
@@ -31,6 +31,7 @@ def test(a,b,extra=2,debug=False):
     p,q=len(a),len(b)
     assert min(a)+min(b)>-1 and len({t%1 for t in a})==p and len({t%1 for t in b})==q
     A=floor(max(a)-min(a));B=floor(max(b)-min(b))
+    # La cota por amplitudes permite comprobar filas adicionales.
     N=p+max(p*A,q*(B+1)-1)
     nrows=N+q+extra
     size=nrows+q

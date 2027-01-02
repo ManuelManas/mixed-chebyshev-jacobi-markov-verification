@@ -4,6 +4,9 @@ import csv
 from fractions import Fraction
 from itertools import permutations
 from pathlib import Path
+from math import lcm
+from statistics import median
+import json
 import argparse
 
 BASE = Path(__file__).resolve().parent
@@ -26,11 +29,7 @@ def table(name, rows):
 def dataset():
     text = [r"% Generated from the CSV tables by pdf_data.py." + "\n"]
     text.append(table("ParityRows", [[frac(v) for v in x[:5]] for x in read("parity.csv")]))
-    data = read("../research/moments/permutaciones_33.csv")
-    alpha = ("3/4", "-1/2", "5/4")
-    beta = ("5/4", "3/2", "0")
-    def key(values, field):
-        return "".join(str(values.index(v) + 1) for v in field.split())
+    data = read("example_3_8.csv")
     def mark(p, t):
         if Fraction(t) > 0 and Fraction(p) > 0:
             return r"\textcolor{greenink}{\mathbf{B}}"
@@ -39,8 +38,14 @@ def dataset():
         assert Fraction(t) < 0 and Fraction(p) < 0
         return r"\textcolor{muted}{\text{--}}"
     codes = ["".join(u) for u in permutations("123")]
-    matrix = {(key(alpha,x[0]), key(beta,x[1])): mark(x[4],x[5]) for x in data}
-    assert sorted(Counter(matrix.values()).values()) == [4,12,20]
+    matrix = {(x[0],x[1]): mark(x[7],x[8]) for x in data}
+    assert len(data) == len(matrix) == 36
+    assert Counter(matrix.values()) == {mark(1,1):4, mark(1,-1):12, mark(-1,-1):20}
+    assert all(len(x[-1].split()) == int(x[2]) for x in data)
+    original, = [x for x in data if x[:2] == ["123", "123"]]
+    minima = [frac(v) for v in original[-1].split()]
+    assert len(minima) == 5
+    text.append(r"\newcommand{\OrderMinima}{" + r",\ ".join(minima) + "}\n")
     text.append(table("Orders", [[a] + [matrix[a,b] for b in codes] for a in codes]))
     text.append(table("Boundary", [[frac(c) for c in x] for x in read("example_3_9.csv")]))
     text.append(table("Exterior", [[x[0],x[1]+r",\ldots,"+x[2], x[3]] for x in read("example_3_6.csv")]))
@@ -62,10 +67,27 @@ def dataset():
              if (region, s, r, j, t) == ("I", "0", "0", "2", "0")]
     assert first == [2808, 5220, 3204, 648]
     text.append(table("FirstPolynomial", [first]))
-    text.append(table("Timings", [["10^{"+x[0].split("^")[1]+"}"]+
-                [c if c != "NA" else r"\text{---}" for c in x[1:]] for x in read("table_1.csv")]))
     text.append(table("DirectTimes", [row[:2] + [frac(row[2])] + row[3:]
-                 for row in read("table_2.csv")]))
+                 for row in read("table_1.csv")]))
+    recorded = read("../research/comparison/benchmark.csv")
+    bounds = []
+    calls = 0
+    for q in (1, 2, 3):
+        degree = (3 + q) * (4 + q) // 2
+        period = lcm(3, q)
+        upper = 3 + period * (degree + 1)
+        cases = [v for v in recorded if int(v[0]) == q]
+        assert all(int(v[5]) == min(upper, int(v[4])) for v in cases)
+        count = sum(len(t) for v in cases for t in json.loads(v[-1]))
+        calls += count
+        bounds.append([q, period, degree, upper, len(cases), count])
+    assert len(recorded) == 46 and calls == 620
+    text.append(table("SampleBounds", bounds))
+    chosen, = [v for v in recorded if v[:3] == ["2", "1000", "0"]]
+    direct, interval = map(median, json.loads(chosen[-1]))
+    ratio = f"{direct / interval:.1f}"
+    assert ratio == "21.7"
+    text.append(r"\newcommand{\TimeRatio}{" + ratio + "}\n")
     return "".join(text)
 
 if __name__ == "__main__":
