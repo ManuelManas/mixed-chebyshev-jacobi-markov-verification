@@ -13,7 +13,7 @@
 \fancyhead[L]{\small\sffamily\bfseries MARKOV CHAINS AND POSITIVITY REGIONS}
 \fancyhead[R]{\small\sffamily\color{muted}Manuel Ma\~nas}
 \fancyfoot[L]{\small\sffamily\color{muted}Jacobi multiple orthogonal polynomials of mixed type}
-\fancyfoot[R]{\small\sffamily\bfseries\color{greenink}\thepage\ / 3}
+\fancyfoot[R]{\small\sffamily\bfseries\color{greenink}\thepage\ / 4}
 \renewcommand{\headrulewidth}{0.5pt}
 \setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
 \setlength{\emergencystretch}{14pt}
@@ -112,10 +112,13 @@ For Proposition 6.2 take \(p=3\), \(q=2\), \(a=(0,1/2)\), \(b=(H,2H)\) and
 \(\alpha=(H+1/3,H+2/3,x)\), where \(H\) is a positive integer.
 The signs agree for the recurrence \(T\) and its normalization \(P\).
 \begin{grid}{lcc}
-Last exponent \(x\)& First guaranteed positive row \(N_*\) & Negative position\\\midrule
+Last exponent \(x\)& Row cutoff \(N_*\) & Negative position\\\midrule
 \(0\)& \(3H+3\)& None\\
 \(-1/2\)& \(3H+6\)& \((3H+5,3H+2)\)\\
 \end{grid}
+Every row from \(N_*\) onward is strictly positive in the band.
+For \(x=0\) the earlier rows are also positive. For \(x=-1/2\) the unique
+negative entry lies at the left edge of the band in row \(N_*-1\).
 \topic{Polynomial coefficients}
 After the extreme subdiagonal is checked separately, the proof uses
 three sets of substitutions. In region I, \(N<3\) and \(H=1+u\).
@@ -128,22 +131,69 @@ Region & Polynomials & Positive terms & Negative terms & Positive constants\\\mi
 \midrule
 Total &99&8,536&0&99\\
 \end{grid}
-The coefficient file \file{research/jacobi/regions.csv} records each
-nonzero monomial. In region A the six residue classes contribute
-678, 676, 675, 678, 676 and 675 terms, respectively, for each value of \(x\).
+In every case the constant coefficient is positive and all other
+coefficients are nonnegative. These sign conditions give strictly positive
+values for all the allowed parameters, including zero.
 
-\topic{Table 1 \quad Median elapsed times in milliseconds}
-The bidiagonal scan visits consecutive rows. The interval method samples
-99 rows for every input in the table and uses further polynomial evaluations
-in the binary searches. A dash indicates a scan that was not run.
+\topic{Region A \quad Positive terms by residue class}
+For each fixed pair \((x,r)\), five polynomials cover the five remaining
+entries in row \(r+6t\). Summing the following counts gives \(8{,}116\).
+\begin{grid}{lrrrrrr}
+Last exponent \(x\)& \(r=3\)& \(r=4\)& \(r=5\)& \(r=6\)& \(r=7\)& \(r=8\)\\\midrule
+\Residues
+\end{grid}
+
+\topic{Reading the coefficient file}
+The file \file{research/jacobi/regions.csv} gives each nonzero coefficient.
+For example, consider row zero and column two at \(x=0\).
+In region I the corresponding polynomial is \((9+6u)(12+6u)(26+18u)\).
+The following four records have \(\sigma=6x=0\), \(r=0\), column offset
+two and exponent of \(t\) equal to zero.
+\begin{grid}{cccc}
+Constant& Coefficient of \(u\)& Coefficient of \(u^2\)& Coefficient of \(u^3\)\\\midrule
+\FirstPolynomial
+\end{grid}
+
+\newpage
+\lead{04 \quad COMPUTATION}{How many rows does the sign test need?}
+For the family on the preceding page, the interval algorithm samples
+at most \(3+6\cdot16=99\) rows. After the first three rows it takes at most
+16 samples in each of six residue classes. The degree bound is 15.
+The times include further evaluations of the interpolating polynomials.
+
+\topic{Table 1 \quad Using the bidiagonal factors}
+The bidiagonal scan computes consecutive rows of \(T\).
+The interval method uses \(P\) and samples 99 rows in each case below.
+The two matrices have the same signs. Times are medians of three calls
+in milliseconds. A dash marks a scan that was not run.
 \begin{grid}{lrrrr}
 &\multicolumn{2}{c}{\(x=0\)}&\multicolumn{2}{c}{\(x=-1/2\)}\\
 \cmidrule(lr){2-3}\cmidrule(l){4-5}
 \(H\)& Bidiagonal scan & Intervals & Bidiagonal scan & Intervals\\\midrule
 \Timings
 \end{grid}
-The original experiment used three calls per case in CPython 3.12.14
-on arm64. Parameter validation was timed and file access excluded.
-The times depend on the machine. Run \file{python3 -B research/bench.py}
-from the package root to repeat the measurement.
+\topic{Table 2 \quad Using the same formula for both methods}
+Both methods expand rows of \(P\) with the same rational arithmetic.
+The direct method expands every row before \(N_*\). Each method locates
+the first negative entry and the first zero inside the band or certifies
+their absence. The two methods agreed in all 46 cases tested.
+
+Take \(p=3\), \(\alpha=(H+1/3,H+2/3,x)\), \(a_j=(j-1)/q\) and \(b_j=jH\).
+The tests cover \(q\in\{1,2,3\}\). Proposition 6.2 concerns \(q=2\).
+\begin{grid}{lrrrrrr}
+&&&\multicolumn{2}{c}{Rows evaluated}&\multicolumn{2}{c}{Median time (ms)}\\
+\cmidrule(lr){4-5}\cmidrule(l){6-7}
+\(q\)& \(H\)& \(x\)& Direct & Intervals & Direct & Intervals\\\midrule
+\DirectTimes
+\end{grid}
+At \(H=20\) the methods evaluate the same rows and direct expansion is
+faster. At \(q=2\), \(H=1000\) and \(x=0\), interpolation reduces the
+number of rows from \(3{,}003\) to \(99\).
+
+\topic{Timing conditions}
+The experiments ran separately in CPython 3.12.14 on arm64. Each call
+included parameter validation and excluded file access. In Table 2
+the methods alternated over seven calls each for \(H\le100\) and five
+for \(H=1000\). The file \file{research/comparison/benchmark.csv} contains
+all 620 individual times. Elapsed times depend on the machine.
 \end{document}

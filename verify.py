@@ -50,6 +50,10 @@ def main():
         integrity()
     text = run(RESEARCH / "jacobi/run.py", True, *(["--verbose"] if opts.verbose else []))
     assert text.count("PASS ") == 16
+    run(RESEARCH / "comparison/compare.py", True)
+    log = run(RESEARCH / "perturbation/check_shifts.py", opts.verbose)
+    assert log.count("epsilon =") == 6
+    print("The 24 initial diagonal entries of each upper factor passed in six cases.")
     log = run(RESEARCH / "pineiro/check_pineiro.py", opts.verbose)
     assert log.strip() == data("pineiro", "checks.txt")
     print("Arbitrary orders, zeros, parity and integer intervals passed.")
@@ -75,7 +79,7 @@ def main():
         assert len(actual) == 37
     run(ROOT / "tables/generate.py", True)
     run(ROOT / "tables/pdf_data.py", True)
-    print("All checks passed. No timing run was required.")
+    print("All checks passed, including Tables 1 and 2. No timing run was required.")
 
 
 if __name__ == "__main__":

@@ -54,8 +54,18 @@ def dataset():
         v, = [v for (k,c),v in factors.items() if c == code]
         text.append(r"\newcommand{\val%s}{%s}" % (label,v) + "\n")
     text.append(table("Terms", [[r"\mathrm{"+x[0]+"}"]+x[1:] for x in read("proposition_6_2.csv")]))
+    coefficients = read("../research/jacobi/regions.csv")
+    counts = Counter((s, r) for region, s, r, *_ in coefficients if region == "A")
+    text.append(table("Residues", [[frac(str(Fraction(s, 6)))] +
+                [counts[str(s), str(r)] for r in range(3, 9)] for s in (0, -3)]))
+    first = [int(c) for region, s, r, j, u, t, c in coefficients
+             if (region, s, r, j, t) == ("I", "0", "0", "2", "0")]
+    assert first == [2808, 5220, 3204, 648]
+    text.append(table("FirstPolynomial", [first]))
     text.append(table("Timings", [["10^{"+x[0].split("^")[1]+"}"]+
                 [c if c != "NA" else r"\text{---}" for c in x[1:]] for x in read("table_1.csv")]))
+    text.append(table("DirectTimes", [row[:2] + [frac(row[2])] + row[3:]
+                 for row in read("table_2.csv")]))
     return "".join(text)
 
 if __name__ == "__main__":

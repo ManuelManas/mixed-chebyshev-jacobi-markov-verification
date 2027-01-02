@@ -4,8 +4,10 @@ from collections import Counter
 import csv
 from fractions import Fraction as Q
 from itertools import permutations
+import json
 from math import floor, prod
 from pathlib import Path
+from statistics import median
 import sys
 
 HERE = Path(__file__).resolve().parent
@@ -226,6 +228,28 @@ def late_entry(research):
                       "scan_x_minus_half_ms", "intervals_x_minus_half_ms"], timing
 
 
+def direct_comparison(research):
+    """Rebuild the five rows of Table 2 from the individual elapsed times."""
+    with (research/"comparison/benchmark.csv").open(newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    records = {(int(v["q"]), int(v["H"]), Q(v["alpha_3"])): v for v in rows}
+    assert len(records) == len(rows) == 46
+    expected = [r.split() for r in (
+        "2 20 0 63 63 4.10 5.97", "2 100 0 303 99 21.13 9.35",
+        "2 1000 0 3003 99 213.94 9.87", "2 1000 -1/2 3006 99 217.19 10.02",
+        "3 1000 0 3003 69 312.29 10.03")]
+    output = []
+    for q, H, x, *_ in expected:
+        v = records[int(q), int(H), Q(x)]
+        direct, intervals = json.loads(v["timings_ms"])
+        assert len(direct) == len(intervals) == (7 if int(H) <= 100 else 5)
+        output.append([q, H, x, v["direct_rows"], v["interval_rows"],
+                       f"{median(direct):.2f}", f"{median(intervals):.2f}"])
+    assert output == expected
+    yield "table_2", ["q", "H", "x", "direct_rows", "interval_rows",
+                      "direct_ms", "interval_ms"], output
+
+
 def main():
     if not __debug__ or sys.version_info < (3, 9):
         raise SystemExit("Use Python 3.9 or later with assertions enabled.")
@@ -236,7 +260,8 @@ def main():
     args = parser.parse_args()
     research = args.research_dir.resolve()
     sys.path[:0] = [str(research/d) for d in ("jacobi", "moments", "pineiro")]
-    for group in (jacobi_example(), pineiro_examples(research), factors(), late_entry(research)):
+    for group in (jacobi_example(), pineiro_examples(research), factors(),
+                  late_entry(research), direct_comparison(research)):
         for name, headings, data in group:
             table = HERE/(name+".csv")
             expected = [headings] + [list(map(str, row)) for row in data]
